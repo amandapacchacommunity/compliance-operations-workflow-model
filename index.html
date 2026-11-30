@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compliance Operations Demo</title>
+  <title>Compliance Operations Workflow Model</title>
+  <meta name="description" content="A demonstration model showing how compliance activities become structured workflows, metrics, controls, stakeholder views, and recommendation logic. Synthetic data." />
   <style>
     :root{
       --bg:#f5f7fb;
@@ -17,9 +18,22 @@
       --warn:#b45309;
       --danger:#b91c1c;
       --shadow:0 8px 24px rgba(15,23,42,.06);
+
+      /* Workflow stage palette — shared by the ribbon graphic, stage cards, and chips */
+      --s1:#0f766e;
+      --s2:#1d4ed8;
+      --s3:#6d28d9;
+      --s4:#be185d;
+      --s5:#c2410c;
+      --s6:#4d7c0f;
     }
 
     * { box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    @media (prefers-reduced-motion: reduce){
+      html{ scroll-behavior:auto; }
+      *{ animation:none !important; transition:none !important; }
+    }
 
     body{
       margin:0;
@@ -27,6 +41,41 @@
       background:var(--bg);
       color:var(--text);
     }
+
+    a{ color:var(--accent); }
+
+    :focus-visible{
+      outline:3px solid #93c5fd;
+      outline-offset:2px;
+    }
+
+    /* ---------- Top navigation ---------- */
+    .topnav{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:rgba(245,247,251,.92);
+      backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--border);
+    }
+    .topnav-inner{
+      max-width:1240px;
+      margin:auto;
+      padding:10px 24px;
+      display:flex;
+      gap:6px;
+      overflow-x:auto;
+      white-space:nowrap;
+      font-size:13px;
+      font-weight:600;
+    }
+    .topnav a{
+      text-decoration:none;
+      color:var(--muted);
+      padding:6px 10px;
+      border-radius:999px;
+    }
+    .topnav a:hover{ background:#fff; color:var(--text); }
 
     .container{
       max-width:1240px;
@@ -42,7 +91,44 @@
       border-radius:18px;
       margin-bottom:18px;
       box-shadow:var(--shadow);
+      scroll-margin-top:64px;
     }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      padding-top:26px;
+    }
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0 0 auto 0;
+      height:6px;
+      background:linear-gradient(90deg,var(--s1) 0 16.66%,var(--s2) 0 33.33%,var(--s3) 0 50%,var(--s4) 0 66.66%,var(--s5) 0 83.33%,var(--s6) 0);
+    }
+    .eyebrow{
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .hero-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:12px;
+    }
+    .tag{
+      font-size:12px;
+      font-weight:700;
+      padding:5px 10px;
+      border-radius:999px;
+      background:var(--soft);
+      color:var(--accent);
+    }
+    .tag.synthetic{ background:#fef3c7; color:var(--warn); }
 
     h1{ margin:0 0 8px; }
     h2{ margin:0 0 10px; }
@@ -64,8 +150,10 @@
     }
 
     .two-col{
-      grid-template-columns:1.15fr .85fr;
+      grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+      align-items:start;
     }
+    .two-col .analysis-grid{ grid-template-columns:1fr; }
 
     .stakeholder-layout{
       display:grid;
@@ -103,6 +191,7 @@
     }
 
     button{
+      font:inherit;
       border:1px solid var(--border);
       border-radius:999px;
       padding:9px 13px;
@@ -128,6 +217,7 @@
       border-radius:10px;
       padding:7px 10px;
       font-size:13px;
+      white-space:nowrap;
     }
 
     .role-btn{
@@ -171,6 +261,19 @@
       letter-spacing:.04em;
     }
 
+    .case-link{
+      border-radius:8px;
+      padding:4px 10px;
+      font-weight:800;
+      color:var(--accent);
+      border-color:#bfdbfe;
+      background:#f5f8ff;
+      margin-bottom:4px;
+    }
+    .case-link:hover{ background:var(--accent); color:#fff; border-color:var(--accent); }
+    tr.selected td{ background:#f5f8ff; }
+    tr.selected td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
+
     .badge{
       display:inline-block;
       padding:3px 8px;
@@ -188,20 +291,41 @@
     .status-review{ background:#ede9fe; color:#6d28d9; }
     .status-closed{ background:#dcfce7; color:var(--good); }
 
+    .stage-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px 4px 4px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      color:#fff;
+      background:var(--c);
+      white-space:nowrap;
+    }
+    .stage-chip b{
+      background:rgba(255,255,255,.22);
+      border-radius:999px;
+      padding:1px 6px;
+      font-size:11px;
+    }
+
+    /* ---------- Info tooltips (hover, keyboard focus, and tap) ---------- */
     .info{
       display:inline-block;
       margin-left:6px;
       background:var(--accent);
       color:#fff;
-      width:16px;
-      height:16px;
+      width:18px;
+      height:18px;
       border-radius:50%;
       text-align:center;
       font-size:11px;
-      line-height:16px;
+      line-height:18px;
       position:relative;
       cursor:pointer;
       vertical-align:middle;
+      font-weight:700;
     }
 
     .tooltip{
@@ -218,13 +342,15 @@
       border-radius:8px;
       width:260px;
       font-size:12px;
+      font-weight:400;
       line-height:1.45;
       text-align:left;
       z-index:30;
       box-shadow:var(--shadow);
     }
 
-    .info:hover .tooltip{
+    .info:hover .tooltip,
+    .info:focus .tooltip{
       visibility:visible;
       opacity:1;
     }
@@ -244,16 +370,6 @@
     .fill{
       height:100%;
       background:linear-gradient(90deg,#60a5fa,#1d4ed8);
-    }
-
-    .logic{
-      border:1px dashed var(--border);
-      border-radius:12px;
-      padding:12px;
-      background:#fafcff;
-      font-size:14px;
-      color:var(--text);
-      margin-top:10px;
     }
 
     .analysis-panel,
@@ -352,6 +468,132 @@
       margin-top:4px;
     }
 
+    /* ---------- Workflow ribbon graphic ---------- */
+    .wf-controls{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      margin:6px 0 10px;
+    }
+    .wf-controls .label{ margin-right:4px; }
+    .wf-controls button{ font-size:13px; padding:7px 12px; }
+    .dot{
+      display:inline-block;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      margin-right:6px;
+      vertical-align:middle;
+    }
+    button.active .dot{ background:#fff !important; }
+
+    .wf-scroll{
+      overflow-x:auto;
+      -webkit-overflow-scrolling:touch;
+    }
+    .wf-svg{
+      display:block;
+      width:100%;
+      min-width:720px;
+      height:auto;
+    }
+    .ribbon{ transition:opacity .2s ease; cursor:pointer; }
+    .ribbon path{ fill:none; stroke-linecap:butt; }
+    .ribbon text{
+      fill:#fff;
+      font-size:10.5px;
+      font-weight:700;
+      letter-spacing:.06em;
+      pointer-events:none;
+    }
+    .ribbon .rib-desc{ font-weight:500; letter-spacing:.02em; }
+    .ribbon.pending{ opacity:.16; }
+    .wf.hovering .ribbon:not(.hl){ opacity:.22; }
+    .wf.hovering .ribbon.pending:not(.hl){ opacity:.1; }
+    .ribbon.hl{ opacity:1; }
+
+    .wf-glow{ fill:none; opacity:.25; animation:glow 2s ease-in-out infinite; }
+    @keyframes glow{ 0%,100%{ opacity:.12; } 50%{ opacity:.38; } }
+
+    .hub-big{ font-size:34px; font-weight:800; fill:var(--text); }
+    .hub-sub{ font-size:13px; font-weight:700; fill:var(--text); }
+    .hub-note{ font-size:12px; fill:var(--muted); }
+    .end-label{ font-size:11px; font-weight:800; letter-spacing:.14em; fill:var(--muted); }
+
+    .stage-row{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+    .stage-card{
+      border:1px solid var(--border);
+      border-top:6px solid var(--c);
+      border-radius:12px;
+      padding:12px;
+      background:#fff;
+      transition:box-shadow .15s ease, transform .15s ease, opacity .2s ease;
+      cursor:default;
+    }
+    .stage-card:hover,
+    .stage-card:focus,
+    .stage-card.hl{
+      box-shadow:0 8px 20px rgba(15,23,42,.10);
+      transform:translateY(-2px);
+      outline:none;
+    }
+    .stage-card.pending{ opacity:.55; }
+    .stage-num{
+      display:inline-block;
+      font-size:13px;
+      font-weight:800;
+      color:#fff;
+      background:var(--c);
+      border-radius:6px;
+      padding:2px 7px;
+    }
+    .stage-val{
+      font-size:24px;
+      font-weight:800;
+      margin:8px 0 2px;
+      color:var(--c);
+    }
+    .stage-val small{ font-size:12px; color:var(--muted); font-weight:600; }
+    .stage-bar{
+      height:5px;
+      border-radius:999px;
+      background:#eef2f7;
+      overflow:hidden;
+      margin:6px 0 10px;
+    }
+    .stage-bar i{ display:block; height:100%; background:var(--c); }
+    .stage-name{ font-weight:800; font-size:14px; margin-bottom:4px; }
+    .stage-card p{ margin:0 0 8px; font-size:12.5px; line-height:1.5; color:var(--muted); }
+    .stage-meta{ font-size:12px; line-height:1.45; border-top:1px dashed var(--border); padding-top:8px; }
+    .stage-meta strong{ display:block; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+
+    /* ---------- Decision factors ---------- */
+    .factor-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin:12px 0;
+    }
+    .factor-grid .mini-card strong{ display:block; margin-bottom:4px; }
+    .flow-chips{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:6px;
+      margin:12px 0;
+    }
+    .flow-chips .arrow{ color:var(--muted); font-weight:700; }
+
+    @media (max-width: 1100px){
+      .stage-row{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
+
     @media (max-width: 980px){
       .two-col,
       .analysis-grid,
@@ -359,97 +601,135 @@
       .focus-grid{
         grid-template-columns:1fr;
       }
+      .factor-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+
+    @media (max-width: 560px){
+      .container{ padding:14px; }
+      .stage-row,
+      .factor-grid{ grid-template-columns:1fr; }
+    }
+
+    @media print{
+      .topnav, .controls, .wf-controls, .secondary-btn{ display:none; }
+      body{ background:#fff; }
+      .hero, .section{ box-shadow:none; break-inside:avoid; }
+      .analysis-panel, .stakeholder-panel{ min-height:0; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <nav class="topnav" aria-label="Sections">
+    <div class="topnav-inner">
+      <a href="#workflow">Workflow</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#stakeholders">Stakeholders</a>
+      <a href="#cases">Cases</a>
+      <a href="#training">Training</a>
+      <a href="#logic">Decision Logic</a>
+      <a href="#matrix-section">Compliance Matrix</a>
+    </div>
+  </nav>
 
-    <div class="hero">
-      <h1>Compliance Operations Demo</h1>
+  <main class="container">
+
+    <header class="hero">
+      <div class="eyebrow">Compliance Operations Workflow Model</div>
+      <h1>From report to resolution, made visible</h1>
       <p class="small">
         This model demonstrates how compliance activities can be translated into structured workflows,
-        metrics, controls, stakeholder insights, and recommendation logic using synthetic data.
+        metrics, controls, stakeholder insights, and recommendation logic. Every case moves through the same
+        six documented stages, so leaders can see where work stands, why a recommendation was made, and which
+        control supports it.
       </p>
-    </div>
+      <div class="hero-meta">
+        <span class="tag">6-stage workflow</span>
+        <span class="tag">6 stakeholder views</span>
+        <span class="tag">Factor-based recommendations</span>
+        <span class="tag synthetic">Synthetic data</span>
+      </div>
+    </header>
 
-    <div class="section">
+    <section class="section" id="workflow">
+      <h2>
+        Workflow at a Glance
+        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+          <span class="tooltip" role="tooltip">Each ribbon is one workflow stage. Cases enter on the left and exit on the right once documented follow-up is complete. Select a case to see how far it has progressed.</span>
+        </span>
+      </h2>
+      <p class="small" style="margin:0;">
+        Hover a ribbon or a stage card to trace it. Select a case to see which stages are complete, in progress, or not yet started.
+      </p>
+
+      <div class="wf-controls" role="group" aria-label="Show workflow progress for">
+        <span class="label">Show</span>
+        <div id="wfCaseButtons" style="display:contents;"></div>
+      </div>
+
+      <div class="wf" id="wf">
+        <div class="wf-scroll">
+          <svg class="wf-svg" id="wfSvg" viewBox="0 0 1000 400" role="img" aria-labelledby="wfTitle wfDesc">
+            <title id="wfTitle">Six-stage compliance workflow</title>
+            <desc id="wfDesc">Six concentric ribbons, one per stage: Intake, Evidence Review, Evaluation Factors, Findings, Recommendation, and Follow-Up Actions. Each runs from report received on the left to resolved on the right.</desc>
+          </svg>
+        </div>
+        <div class="stage-row" id="stageRow"></div>
+      </div>
+    </section>
+
+    <section class="section" id="metrics">
       <h2>
         Metrics Snapshot
-        <span class="info">i
-          <span class="tooltip">Illustrative metrics showing how compliance operations can be monitored over time.</span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+          <span class="tooltip" role="tooltip">Illustrative metrics showing how compliance operations can be monitored over time.</span>
         </span>
       </h2>
       <div class="grid stats" id="stats"></div>
-    </div>
+    </section>
 
-    <div class="section">
+    <section class="section" id="stakeholders">
       <h2>
         Stakeholder Views
-        <span class="info">i
-          <span class="tooltip">Each view reframes the same synthetic compliance model around the priorities of a different campus leader.</span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+          <span class="tooltip" role="tooltip">Each view reframes the same synthetic compliance model around the priorities of a different campus leader.</span>
         </span>
       </h2>
 
       <div class="stakeholder-layout">
-        <div class="card">
+        <div class="card" role="group" aria-label="Select stakeholder">
           <div class="label" style="margin-bottom:12px;">Select stakeholder</div>
-          <button class="role-btn active" id="role-richman-btn" onclick="selectStakeholder('richman')">
-            Associate Vice President, Student Health, Wellbeing & Campus Support Services
-            <span>Focus on wellbeing, supports, care pathways, and risk indicators</span>
-          </button>
-          <button class="role-btn" id="role-dean-btn" onclick="selectStakeholder('dean')">
-            Dean of Students
-            <span>Focus on student impact, escalation, continuity, and coordinated response</span>
-          </button>
-          <button class="role-btn" id="role-titleix-btn" onclick="selectStakeholder('titleix')">
-            Title IX Coordinator for Student Issues & Director of Student Wellness Education
-            <span>Focus on response process, supportive measures, education, and consistency</span>
-          </button>
-          <button class="role-btn" id="role-safety-btn" onclick="selectStakeholder('safety')">
-            Associate Vice President, Public Safety and Community Engagement
-            <span>Focus on safety review, incident patterns, operational escalation, and coordination</span>
-          </button>
-          <button class="role-btn" id="role-access-btn" onclick="selectStakeholder('access')">
-            Executive Director, Student Access Services
-            <span>Focus on access barriers, support continuity, and student participation impact</span>
-          </button>
-          <button class="role-btn" id="role-standards-btn" onclick="selectStakeholder('standards')">
-            Director of Community Standards
-            <span>Focus on conduct process, documentation quality, and corrective outcomes</span>
-          </button>
+          <div id="roleButtons"></div>
         </div>
 
-        <div class="stakeholder-panel" id="stakeholderPanel"></div>
+        <div class="stakeholder-panel" id="stakeholderPanel" aria-live="polite"></div>
       </div>
-    </div>
+    </section>
 
-    <div class="grid two-col">
-      <div class="section">
+    <div class="grid two-col" id="cases" style="scroll-margin-top:64px;">
+      <section class="section">
         <h2>
           Case Review Table
-          <span class="info">i
-            <span class="tooltip">Each row includes a modeled case study and structured recommendation analysis.</span>
+          <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+            <span class="tooltip" role="tooltip">Each row includes a modeled case study and structured recommendation analysis.</span>
           </span>
         </h2>
 
-        <div class="controls">
-          <button id="allBtn" class="active">All Cases</button>
-          <button id="highBtn">High Risk Only</button>
-          <button id="openBtn">Open / Review</button>
+        <div class="controls" role="group" aria-label="Filter cases">
+          <button id="allBtn" class="active" aria-pressed="true">All Cases</button>
+          <button id="highBtn" aria-pressed="false">High Risk Only</button>
+          <button id="openBtn" aria-pressed="false">Open / Review</button>
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Case</th>
-                <th>Type</th>
-                <th>Status</th>
-                <th>Risk</th>
-                <th>Days</th>
-                <th>Recommendation</th>
-                <th>Analysis</th>
+                <th scope="col">Case</th>
+                <th scope="col">Status</th>
+                <th scope="col">Risk</th>
+                <th scope="col">Days</th>
+                <th scope="col">Stage</th>
+                <th scope="col">Recommendation</th>
               </tr>
             </thead>
             <tbody id="caseTable"></tbody>
@@ -457,97 +737,139 @@
         </div>
 
         <p class="small">
+          Select a case ID to open its analysis and show it on the workflow.<br />
           Why this matters: Helps prioritize resources, support consistent review, and connect recommendations to documented reasoning.
         </p>
-      </div>
+      </section>
 
-      <div class="section">
+      <section class="section">
         <h2>
           Case Study Analysis
-          <span class="info">i
-            <span class="tooltip">Select any case to view the modeled reasoning behind the determination and recommendation.</span>
+          <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+            <span class="tooltip" role="tooltip">Select any case to view the modeled reasoning behind the determination and recommendation.</span>
           </span>
         </h2>
 
-        <div class="analysis-panel" id="analysisPanel">
+        <div class="analysis-panel" id="analysisPanel" aria-live="polite">
           <div class="small">Select a case to view the full analysis.</div>
         </div>
-      </div>
+      </section>
     </div>
 
-    <div class="section">
+    <section class="section" id="training">
       <h2>
         Training Coverage
-        <span class="info">i
-          <span class="tooltip">Training supports prevention, awareness, and reporting consistency across stakeholder groups.</span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+          <span class="tooltip" role="tooltip">Training supports prevention, awareness, and reporting consistency across stakeholder groups.</span>
         </span>
       </h2>
 
-      <div class="bars" id="training"></div>
+      <div class="bars" id="trainingBars"></div>
 
       <p class="small">
         Why this matters: Strong training coverage reduces risk and improves awareness of institutional responsibilities.
       </p>
-    </div>
+    </section>
 
-    <div class="section">
+    <section class="section" id="logic">
       <h2>
         How Recommendations Are Determined
-        <span class="info">i
-          <span class="tooltip">Recommendations are modeled from multiple review factors rather than a single trigger.</span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+          <span class="tooltip" role="tooltip">Recommendations are modeled from multiple review factors rather than a single trigger.</span>
         </span>
       </h2>
 
       <p class="small">
         Recommendations in this model are based on a structured review of available information. No single factor determines the result.
+        These six factors are weighed together at the <strong>Evaluation Factors</strong> stage of the workflow.
       </p>
 
-      <ul class="small">
-        <li><strong>Severity of conduct:</strong> nature and impact of the behavior</li>
-        <li><strong>Pattern or repetition:</strong> prior related incidents or continued conduct</li>
-        <li><strong>Evidence strength:</strong> consistency, corroboration, and reliability of information</li>
-        <li><strong>Policy alignment:</strong> how conduct maps to defined standards or expectations</li>
-        <li><strong>Risk to community:</strong> potential for continued harm or disruption</li>
-        <li><strong>Operational response need:</strong> whether training, monitoring, support measures, or formal escalation are warranted</li>
-      </ul>
+      <div class="factor-grid" id="factorGrid"></div>
 
-      <div class="logic">
-        Intake → Evidence Review → Evaluation Factors → Findings → Recommendation → Follow-Up Actions
-      </div>
+      <div class="flow-chips" id="flowChips" aria-label="Workflow sequence"></div>
 
       <p class="small">
         Why this matters: Structured decision-making improves consistency, transparency, and accountability.
       </p>
-    </div>
+    </section>
 
-    <div class="section">
+    <section class="section" id="matrix-section">
       <h2>
         Compliance Matrix
-        <span class="info">i
-          <span class="tooltip">Maps requirements to operational controls and documentation practices.</span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
+          <span class="tooltip" role="tooltip">Maps requirements to operational controls, documentation practices, and the workflow stage where each control applies.</span>
         </span>
       </h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Requirement</th>
-            <th>Control</th>
-            <th>Risk</th>
-          </tr>
-        </thead>
-        <tbody id="matrix"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Requirement</th>
+              <th scope="col">Control</th>
+              <th scope="col">Evidence of control</th>
+              <th scope="col">Workflow stage</th>
+              <th scope="col">Risk</th>
+            </tr>
+          </thead>
+          <tbody id="matrix"></tbody>
+        </table>
+      </div>
 
       <p class="small">
         Why this matters: Supports consistency, accountability, and audit readiness.
       </p>
-    </div>
+    </section>
 
-    <p class="footer-note">Synthetic data. Demonstration purposes only.</p>
-  </div>
+    <p class="footer-note">
+      Synthetic data. Demonstration purposes only. Roles shown are illustrative position titles, and no case reflects a real matter.<br />
+      Built by Amanda Paccha · Institutional Strategy, Governance &amp; Decision Support ·
+      <a href="https://github.com/amandapacchacommunity/compliance-operations-workflow-model">View source</a>
+    </p>
+  </main>
+
+  <style>
+    .sr-only{
+      position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+      overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+    }
+  </style>
 
   <script>
+    /* =========================================================
+       DATA (synthetic)
+       ========================================================= */
+
+    // The six workflow stages. Colors are read from the CSS variables --s1 ... --s6.
+    const stages = [
+      { key:'intake',   name:'Intake',             short:'INTAKE',
+        desc:'Report received, logged, and screened for immediate safety needs.',
+        ribbon:'logged · screened · acknowledged',
+        control:'Intake log with 2-business-day acknowledgment' },
+      { key:'evidence', name:'Evidence Review',    short:'EVIDENCE REVIEW',
+        desc:'Interviews, documents, and digital records gathered and checked for consistency.',
+        ribbon:'interviews · records · corroboration',
+        control:'Evidence checklist and source log' },
+      { key:'factors',  name:'Evaluation Factors', short:'EVALUATION FACTORS',
+        desc:'Severity, pattern, evidence, policy, community risk, and response need weighed together.',
+        ribbon:'six factors weighed together',
+        control:'Structured factor worksheet' },
+      { key:'findings', name:'Findings',           short:'FINDINGS',
+        desc:'Documented conclusions that link each fact to the factors it supports.',
+        ribbon:'facts linked to factors',
+        control:'Written findings with reviewer sign-off' },
+      { key:'rec',      name:'Recommendation',     short:'RECOMMENDATION',
+        desc:'Proportionate response selected, with the reasoning recorded.',
+        ribbon:'proportionate · reasoned',
+        control:'Rationale statement on file' },
+      { key:'follow',   name:'Follow-Up Actions',  short:'FOLLOW-UP',
+        desc:'Supportive measures, training, or monitoring carried out, then a closure check.',
+        ribbon:'support · monitoring · closure',
+        control:'Follow-up tracker and closure review' }
+    ];
+
+    // stage: index of the stage currently in progress (0–5); 6 means all stages complete.
+    // stageDays: days spent in each stage (sums to `days`).
     const cases = [
       {
         id:'C1',
@@ -555,6 +877,8 @@
         status:'Open',
         risk:'High',
         days:42,
+        stage:2,
+        stageDays:[2,18,22,0,0,0],
         recommendation:'Formal review + interim measures',
         summary:'Modeled report involving repeated conduct, corroborating messages, and an identified need for immediate response.',
         facts:[
@@ -568,7 +892,8 @@
           pattern:'Present: multiple related interactions were reported.',
           evidence:'Moderate to strong: witness detail and digital records aligned on key points.',
           policy:'Directly implicates conduct and reporting standards in the model.',
-          communityRisk:'Elevated: continued contact risk remained active at intake.'
+          communityRisk:'Elevated: continued contact risk remained active at intake.',
+          operational:'Immediate: interim supportive measures and formal review are both needed now.'
         },
         analysis:[
           'The recommendation is not based on allegation type alone.',
@@ -583,6 +908,8 @@
         status:'Closed',
         risk:'Medium',
         days:30,
+        stage:6,
+        stageDays:[1,10,6,4,3,6],
         recommendation:'Targeted training + documented resolution',
         summary:'Modeled complaint involving a single incident with limited harm, no repeat pattern, and partial corroboration.',
         facts:[
@@ -596,7 +923,8 @@
           pattern:'Not established: no repeat conduct identified.',
           evidence:'Moderate: some corroboration, but not all details were consistent.',
           policy:'Conduct aligned with expectations requiring corrective response.',
-          communityRisk:'Low to moderate: little indication of ongoing harm.'
+          communityRisk:'Low to moderate: little indication of ongoing harm.',
+          operational:'Targeted: training and documented follow-up are sufficient.'
         },
         analysis:[
           'Because the conduct appeared isolated, the model prioritizes corrective intervention over formal escalation.',
@@ -611,6 +939,8 @@
         status:'Review',
         risk:'High',
         days:65,
+        stage:3,
+        stageDays:[3,30,20,12,0,0],
         recommendation:'Formal review + enhanced monitoring',
         summary:'Modeled case with delayed resolution due to conflicting interviews, but high concern remained because of repeated reports and community impact.',
         facts:[
@@ -624,7 +954,8 @@
           pattern:'Present: separate reports suggested a repeat concern.',
           evidence:'Moderate: not complete on every issue, but consistent on core themes.',
           policy:'Aligned with standards requiring thorough review and response.',
-          communityRisk:'High: unresolved repeat concerns justified continued oversight.'
+          communityRisk:'High: unresolved repeat concerns justified continued oversight.',
+          operational:'Elevated: enhanced monitoring and added review checkpoints are warranted.'
         },
         analysis:[
           'The model distinguishes between incomplete certainty on every fact and sufficient basis for elevated response.',
@@ -639,6 +970,8 @@
         status:'Closed',
         risk:'Low',
         days:15,
+        stage:6,
+        stageDays:[1,3,2,2,2,5],
         recommendation:'Coaching + notation',
         summary:'Modeled low-risk policy matter with clear facts, limited impact, and no indication of repeated behavior.',
         facts:[
@@ -652,7 +985,8 @@
           pattern:'Not present: no related history identified.',
           evidence:'Strong: facts were clear and uncontested.',
           policy:'Minor but documentable policy issue.',
-          communityRisk:'Low: no continuing risk indicators.'
+          communityRisk:'Low: no continuing risk indicators.',
+          operational:'Minimal: coaching and a file notation; no further response needed.'
         },
         analysis:[
           'The model avoids over-escalating low-risk matters where coaching and documentation are sufficient.',
@@ -670,16 +1004,29 @@
       { label:'Supervisors', val:90 }
     ];
 
-    const matrix = [
-      { req:'Investigations', ctrl:'Structured workflow and documentation trail', risk:'High' },
-      { req:'Training', ctrl:'Annual delivery and completion tracking', risk:'Medium' },
-      { req:'Reporting', ctrl:'Tracking logs and review checkpoints', risk:'High' },
-      { req:'Follow-up', ctrl:'Supportive measures and monitoring notes', risk:'Medium' }
+    const decisionFactors = [
+      { name:'Severity of conduct',       text:'Nature and impact of the behavior.' },
+      { name:'Pattern or repetition',     text:'Prior related incidents or continued conduct.' },
+      { name:'Evidence strength',         text:'Consistency, corroboration, and reliability of information.' },
+      { name:'Policy alignment',          text:'How conduct maps to defined standards or expectations.' },
+      { name:'Risk to community',         text:'Potential for continued harm or disruption.' },
+      { name:'Operational response need', text:'Whether training, monitoring, support measures, or formal escalation are warranted.' }
     ];
 
+    const matrix = [
+      { req:'Reporting',              ctrl:'Tracking logs and review checkpoints',        ev:'Intake log; acknowledgment timestamps', stage:0, risk:'High' },
+      { req:'Investigations',         ctrl:'Structured workflow and documentation trail', ev:'Evidence checklist; interview notes',   stage:1, risk:'High' },
+      { req:'Decision documentation', ctrl:'Factor worksheet and written findings',       ev:'Signed findings; rationale statement',  stage:3, risk:'High' },
+      { req:'Follow-up',              ctrl:'Supportive measures and monitoring notes',    ev:'Follow-up tracker; closure review',     stage:5, risk:'Medium' },
+      { req:'Training',               ctrl:'Annual delivery and completion tracking',     ev:'Completion reports by group',           stage:5, risk:'Medium' }
+    ];
+
+    // Stakeholder views. `stages` = workflow stages this role watches most closely.
+    // `sections` = [anchor, why it's relevant] pairs specific to this role.
     const stakeholderViews = {
-      richman: {
+      wellbeing: {
         title: 'Associate Vice President, Student Health, Wellbeing & Campus Support Services',
+        focus: 'Focus on wellbeing, supports, care pathways, and risk indicators',
         summary: 'This view emphasizes how the model surfaces student wellbeing concerns, support needs, and care coordination signals across cases.',
         priorities: [
           'Supportive measure activation and continuity of care indicators',
@@ -688,10 +1035,17 @@
           'Cases where support response may need to remain active beyond initial review'
         ],
         metrics: ['Supportive measures', 'Repeat concern patterns', 'Wellbeing-linked escalation', 'Follow-up continuity'],
+        stages: [0, 5],
+        sections: [
+          ['workflow', 'Workflow: whether Intake screening and Follow-Up support are keeping pace'],
+          ['cases', 'Case Review: open high-risk cases where interim support is active'],
+          ['training', 'Training Coverage: prevention reach across groups']
+        ],
         whyItMatters: 'This framing shows how compliance data can support care-centered decision-making without replacing professional judgment.'
       },
       dean: {
         title: 'Dean of Students',
+        focus: 'Focus on student impact, escalation, continuity, and coordinated response',
         summary: 'This view emphasizes case impact on student experience, escalation pathways, coordinated response, and institutional continuity.',
         priorities: [
           'Cases affecting student participation, campus climate, or broader student experience',
@@ -700,10 +1054,17 @@
           'Pattern monitoring for issues that may require broader student-facing interventions'
         ],
         metrics: ['Open/review volume', 'Average case duration', 'Escalation needs', 'Student impact patterns'],
+        stages: [1, 4],
+        sections: [
+          ['metrics', 'Metrics Snapshot: open volume and average duration'],
+          ['workflow', 'Workflow: where open cases are waiting'],
+          ['cases', 'Case Review: delayed or escalated matters']
+        ],
         whyItMatters: 'This framing supports oversight of student response systems and helps identify when localized issues may need broader institutional action.'
       },
       titleix: {
         title: 'Title IX Coordinator for Student Issues & Director of Student Wellness Education',
+        focus: 'Focus on response process, supportive measures, education, and consistency',
         summary: 'This view emphasizes response consistency, supportive measures, education strategy, documentation quality, and procedural alignment.',
         priorities: [
           'Consistency in modeled recommendation logic across comparable cases',
@@ -712,10 +1073,17 @@
           'Documented reasoning behind determinations and follow-up actions'
         ],
         metrics: ['Supportive response indicators', 'Training linkage', 'Case reasoning consistency', 'Documentation completeness'],
+        stages: [2, 3],
+        sections: [
+          ['logic', 'Decision Logic: the six factors applied to every case'],
+          ['cases', 'Case Study Analysis: reasoning behind each determination'],
+          ['training', 'Training Coverage: education linked to recurring themes']
+        ],
         whyItMatters: 'This framing demonstrates how the model can support equitable process, educational intervention, and clear documentation.'
       },
       safety: {
         title: 'Associate Vice President, Public Safety and Community Engagement',
+        focus: 'Focus on safety review, incident patterns, operational escalation, and coordination',
         summary: 'This view emphasizes safety-related escalation, pattern identification, monitoring needs, and coordination points tied to operational response.',
         priorities: [
           'High-risk matters requiring immediate coordination or continued oversight',
@@ -724,10 +1092,17 @@
           'Operational delays that may warrant added review checkpoints'
         ],
         metrics: ['High-risk volume', 'Repeat concern cases', 'Monitoring needs', 'Safety-linked escalation'],
+        stages: [0, 5],
+        sections: [
+          ['cases', 'Case Review: filter to High Risk Only'],
+          ['workflow', 'Workflow: Intake safety screening and Follow-Up monitoring'],
+          ['matrix-section', 'Compliance Matrix: reporting and follow-up controls']
+        ],
         whyItMatters: 'This framing helps connect case review to campus safety awareness, resource planning, and coordinated operational response.'
       },
       access: {
         title: 'Executive Director, Student Access Services',
+        focus: 'Focus on access barriers, support continuity, and student participation impact',
         summary: 'This view emphasizes barriers to participation, continuity of access, supportive adjustments, and the effect of case-related disruptions on students.',
         priorities: [
           'How conduct or case processes may disrupt access to learning or participation',
@@ -736,10 +1111,17 @@
           'Documentation that supports continuity planning across units'
         ],
         metrics: ['Participation impact', 'Support continuity', 'Barrier indicators', 'Cross-unit follow-up'],
+        stages: [1, 5],
+        sections: [
+          ['workflow', 'Workflow: how long cases stay open before Follow-Up'],
+          ['cases', 'Case Study Analysis: participation impact in modeled facts'],
+          ['matrix-section', 'Compliance Matrix: follow-up documentation']
+        ],
         whyItMatters: 'This framing shows how compliance operations can be interpreted through an access and continuity lens.'
       },
       standards: {
         title: 'Director of Community Standards',
+        focus: 'Focus on conduct process, documentation quality, and corrective outcomes',
         summary: 'This view emphasizes conduct process quality, corrective response, consistency of outcomes, and documentation discipline across cases.',
         priorities: [
           'Clear linkage between facts, factors, and resulting recommendation',
@@ -748,42 +1130,244 @@
           'Distinguishing low-risk coaching matters from formal escalation matters'
         ],
         metrics: ['Corrective outcomes', 'Escalated reviews', 'Case closure quality', 'Recommendation consistency'],
+        stages: [3, 4],
+        sections: [
+          ['logic', 'Decision Logic: proportionality across factors'],
+          ['cases', 'Case Study Analysis: facts → factors → determination'],
+          ['matrix-section', 'Compliance Matrix: decision documentation controls']
+        ],
         whyItMatters: 'This framing supports conduct administration by showing how structured reasoning can strengthen consistency and defensibility.'
       }
     };
 
+    /* =========================================================
+       STATE + HELPERS
+       ========================================================= */
     const $ = id => document.getElementById(id);
+    const stageColor = i => `var(--s${i + 1})`;
+    const pad = n => String(n).padStart(2, '0');
+    const isActive = c => c.status === 'Open' || c.status === 'Review';
+
     let currentFilter = 'all';
     let selectedCaseId = cases[0].id;
-    let selectedStakeholder = 'richman';
+    let selectedStakeholder = 'wellbeing';
+    let wfCase = 'all'; // 'all' or a case id
 
-    function riskBadgeClass(risk){
-      return risk.toLowerCase();
-    }
+    function riskBadgeClass(risk){ return risk.toLowerCase(); }
 
     function statusBadgeClass(status){
-      const normalized = status.toLowerCase();
-      if(normalized === 'open') return 'status-open';
-      if(normalized === 'review') return 'status-review';
+      const s = status.toLowerCase();
+      if(s === 'open') return 'status-open';
+      if(s === 'review') return 'status-review';
       return 'status-closed';
+    }
+
+    function stageChip(i){
+      return `<span class="stage-chip" style="--c:${stageColor(i)}"><b>${pad(i + 1)}</b>${stages[i].name}</span>`;
+    }
+
+    function caseStageLabel(c){
+      return c.stage >= stages.length ? 'Complete' : stages[c.stage].name;
     }
 
     function getFilteredCases(){
       if(currentFilter === 'high') return cases.filter(c => c.risk === 'High');
-      if(currentFilter === 'open') return cases.filter(c => c.status === 'Open' || c.status === 'Review');
+      if(currentFilter === 'open') return cases.filter(isActive);
       return cases;
     }
 
+    // Per-stage aggregate metrics across all modeled cases.
+    function stageStats(i){
+      const reached   = cases.filter(c => c.stage >= i).length;
+      const completed = cases.filter(c => c.stage > i).length;
+      const inStage   = cases.filter(c => c.stage === i).length;
+      const timed     = cases.filter(c => c.stageDays[i] > 0);
+      const avgDays   = timed.length ? Math.round(timed.reduce((a, c) => a + c.stageDays[i], 0) / timed.length) : 0;
+      return { reached, completed, inStage, avgDays, pct: Math.round(completed / cases.length * 100) };
+    }
+
+    // Status of stage i for a single case.
+    function stageStateFor(c, i){
+      if(c.stage > i) return 'done';
+      if(c.stage === i) return 'current';
+      return 'pending';
+    }
+
+    /* =========================================================
+       WORKFLOW RIBBON GRAPHIC
+       Six concentric ribbons: each enters from the left, bends up
+       into a semicircle, bends back down and exits to the right.
+       Stage 01 is the outermost ribbon; both side stacks read
+       01 → 06 from top to bottom.
+       ========================================================= */
+    const G = { cx:500, cy:236, rMax:216, gap:26, w:19, bend:16, x0:12, x1:988 };
+
+    function ribbonGeometry(i){
+      const r   = G.rMax - i * G.gap;          // radius of the main arc
+      const rho = G.bend + i * G.gap;          // radius of the side bends
+      const px  = G.cx - G.rMax - G.bend;      // left bend center x
+      const qx  = G.cx + G.rMax + G.bend;      // right bend center x
+      const y   = G.cy + rho;                  // y of the straight in/out tails
+      const d = [
+        `M ${G.x0} ${y}`,
+        `H ${px}`,
+        `A ${rho} ${rho} 0 0 0 ${G.cx - r} ${G.cy}`,
+        `A ${r} ${r} 0 0 1 ${G.cx + r} ${G.cy}`,
+        `A ${rho} ${rho} 0 0 0 ${qx} ${y}`,
+        `H ${G.x1}`
+      ].join(' ');
+      const tail = px - G.x0;
+      const total = tail * 2 + Math.PI * rho + Math.PI * r;
+      const arcMid = tail + Math.PI * rho / 2 + Math.PI * r / 2;
+      return { d, r, y, total, arcMid };
+    }
+
+    function renderWorkflowButtons(){
+      const opts = [{ id:'all', label:'All cases', color:null }].concat(
+        cases.map(c => ({
+          id:c.id,
+          label:`${c.id} · ${c.status}`,
+          color: c.status === 'Closed' ? 'var(--good)' : (c.status === 'Review' ? '#6d28d9' : '#1d4ed8')
+        }))
+      );
+      $('wfCaseButtons').innerHTML = opts.map(o => `
+        <button class="${wfCase === o.id ? 'active' : ''}" aria-pressed="${wfCase === o.id}"
+          onclick="setWorkflowCase('${o.id}')">
+          ${o.color ? `<span class="dot" style="background:${o.color}"></span>` : ''}${o.label}
+        </button>`).join('');
+    }
+
+    function renderWorkflow(){
+      const svg = $('wfSvg');
+      const c = wfCase === 'all' ? null : cases.find(x => x.id === wfCase);
+      const NS = 'http://www.w3.org/2000/svg';
+
+      // Clear everything except <title>/<desc>
+      [...svg.querySelectorAll(':scope > :not(title):not(desc)')].forEach(n => n.remove());
+
+      let markup = '';
+
+      // End labels (the "2019 → 2024" equivalents in the reference)
+      markup += `<text class="end-label" x="${G.x0}" y="${G.cy - 4}">REPORT RECEIVED</text>`;
+      markup += `<text class="end-label" x="${G.x1}" y="${G.cy - 4}" text-anchor="end">RESOLVED &amp; DOCUMENTED</text>`;
+
+      // Ribbons
+      stages.forEach((s, i) => {
+        const g = ribbonGeometry(i);
+        const st = stageStats(i);
+        const state = c ? stageStateFor(c, i) : 'done';
+        const rightText = c
+          ? (state === 'done' ? `DONE · ${c.stageDays[i]}D` : state === 'current' ? `IN PROGRESS · ${c.stageDays[i]}D` : 'NOT STARTED')
+          : `${st.pct}% COMPLETE`;
+        markup += `
+          <g class="ribbon ${state}" data-stage="${i}" tabindex="-1">
+            ${state === 'current' && c ? `<path class="wf-glow" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w + 12}"></path>` : ''}
+            <path id="rib${i}" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w}"></path>
+            <text dy="0.36em"><textPath href="#rib${i}" startOffset="10">${pad(i + 1)}  ${s.short}</textPath></text>
+            <text class="rib-desc" dy="0.36em"><textPath href="#rib${i}" startOffset="${g.arcMid}" text-anchor="middle">${s.ribbon.toUpperCase()}</textPath></text>
+            <text dy="0.36em"><textPath href="#rib${i}" startOffset="${g.total - 10}" text-anchor="end">${rightText}</textPath></text>
+          </g>`;
+      });
+
+      // Hub text, centered under the arc (low enough to clear the inner ribbon's bends)
+      const hy = G.cy + 80;
+      if(c){
+        const sub = c.stage >= stages.length ? 'All 6 stages complete' : `Stage ${c.stage + 1} of 6 · ${stages[c.stage].name}`;
+        markup += `
+          <text class="hub-big" x="${G.cx}" y="${hy}" text-anchor="middle">${c.id}</text>
+          <text class="hub-sub" x="${G.cx}" y="${hy + 26}" text-anchor="middle">${sub}</text>
+          <text class="hub-note" x="${G.cx}" y="${hy + 46}" text-anchor="middle">${c.type} · ${c.risk} risk · ${c.days} days</text>`;
+      } else {
+        const resolved = cases.filter(x => x.stage >= stages.length).length;
+        markup += `
+          <text class="hub-big" x="${G.cx}" y="${hy}" text-anchor="middle">${cases.length} cases</text>
+          <text class="hub-sub" x="${G.cx}" y="${hy + 26}" text-anchor="middle">${resolved} resolved · ${cases.length - resolved} in progress</text>
+          <text class="hub-note" x="${G.cx}" y="${hy + 46}" text-anchor="middle">Share of cases past each stage</text>`;
+      }
+
+      // Parse and append as SVG nodes
+      const tmp = document.createElementNS(NS, 'g');
+      tmp.innerHTML = markup;
+      while(tmp.firstChild) svg.appendChild(tmp.firstChild);
+
+      renderStageRow(c);
+      bindWorkflowHover();
+    }
+
+    function renderStageRow(c){
+      $('stageRow').innerHTML = stages.map((s, i) => {
+        const st = stageStats(i);
+        let value, barPct, note, state = 'done';
+        if(c){
+          state = stageStateFor(c, i);
+          if(state === 'done'){ value = `${c.stageDays[i]}<small> days</small>`; barPct = 100; note = 'Complete'; }
+          else if(state === 'current'){ value = `${c.stageDays[i]}<small> days so far</small>`; barPct = 50; note = 'In progress'; }
+          else { value = '—'; barPct = 0; note = 'Not started'; }
+        } else {
+          value = `${st.pct}%`;
+          barPct = st.pct;
+          note = `${st.completed} of ${cases.length} complete · avg ${st.avgDays}d`;
+        }
+        return `
+          <div class="stage-card ${state === 'pending' ? 'pending' : ''}" style="--c:${stageColor(i)}" data-stage="${i}" tabindex="0"
+               aria-label="Stage ${i + 1}: ${s.name}. ${note}.">
+            <span class="stage-num">${pad(i + 1)}</span>
+            <div class="stage-val">${value}</div>
+            <div class="small" style="font-size:12px;">${note}</div>
+            <div class="stage-bar"><i style="width:${barPct}%"></i></div>
+            <div class="stage-name">${s.name}</div>
+            <p>${s.desc}</p>
+            <div class="stage-meta"><strong>Control</strong>${s.control}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function highlightStage(i){
+      const wf = $('wf');
+      wf.classList.toggle('hovering', i !== null);
+      wf.querySelectorAll('[data-stage]').forEach(el => {
+        el.classList.toggle('hl', i !== null && el.dataset.stage === String(i));
+      });
+    }
+
+    function bindWorkflowHover(){
+      $('wf').querySelectorAll('[data-stage]').forEach(el => {
+        const i = Number(el.dataset.stage);
+        el.addEventListener('mouseenter', () => highlightStage(i));
+        el.addEventListener('mouseleave', () => highlightStage(null));
+        el.addEventListener('focus', () => highlightStage(i));
+        el.addEventListener('blur', () => highlightStage(null));
+      });
+    }
+
+    function setWorkflowCase(id){
+      wfCase = id;
+      renderWorkflowButtons();
+      renderWorkflow();
+      if(id !== 'all' && id !== selectedCaseId){
+        selectedCaseId = id;
+        renderCaseTable();
+      }
+    }
+
+    /* =========================================================
+       OTHER SECTIONS
+       ========================================================= */
     function renderStats() {
       const avgDays = Math.round(cases.reduce((a, c) => a + c.days, 0) / cases.length);
       const highRisk = cases.filter(c => c.risk === 'High').length;
-      const openCases = cases.filter(c => c.status === 'Open' || c.status === 'Review').length;
+      const openCases = cases.filter(isActive).length;
       const trainingAvg = Math.round(training.reduce((a, t) => a + t.val, 0) / training.length) + '%';
+
+      // Longest-running stage among active cases = current bottleneck
+      const activeTotals = stages.map((_, i) => cases.filter(isActive).reduce((a, c) => a + c.stageDays[i], 0));
+      const bottleneck = activeTotals.indexOf(Math.max(...activeTotals));
 
       const cards = [
         { l:'Avg Days', v:avgDays, n:'Average review duration across modeled cases' },
         { l:'High Risk Cases', v:highRisk, n:'Cases requiring elevated response or monitoring' },
         { l:'Open / Review', v:openCases, n:'Cases still requiring active attention' },
+        { l:'Slowest Stage', v:stages[bottleneck].name, n:`Most days logged by active cases (${activeTotals[bottleneck]} days)` },
         { l:'Training Avg', v:trainingAvg, n:'Average synthetic completion across groups' }
       ];
 
@@ -794,6 +1378,15 @@
           <div class="small">${c.n}</div>
         </div>
       `).join('');
+    }
+
+    function renderRoleButtons(){
+      $('roleButtons').innerHTML = Object.entries(stakeholderViews).map(([key, v]) => `
+        <button class="role-btn ${key === selectedStakeholder ? 'active' : ''}" id="role-${key}-btn"
+          aria-pressed="${key === selectedStakeholder}" onclick="selectStakeholder('${key}')">
+          ${v.title}
+          <span>${v.focus}</span>
+        </button>`).join('');
     }
 
     function renderStakeholderPanel(){
@@ -807,6 +1400,11 @@
           ${view.metrics.map(m => `<div class="metric-pill">${m}</div>`).join('')}
         </div>
 
+        <div class="mini-title">Workflow stages watched most closely</div>
+        <div class="flow-chips" style="margin-top:4px;">
+          ${view.stages.map(stageChip).join('')}
+        </div>
+
         <div class="focus-grid">
           <div class="mini-card">
             <div class="mini-title">What this stakeholder would likely focus on</div>
@@ -815,12 +1413,9 @@
             </ul>
           </div>
           <div class="mini-card">
-            <div class="mini-title">Most relevant sections in this demo</div>
+            <div class="mini-title">Where to look in this demo</div>
             <ul class="steps-list">
-              <li>Metrics Snapshot for operational signal visibility</li>
-              <li>Case Review Table for prioritization and pattern review</li>
-              <li>Case Study Analysis for rationale and defensibility</li>
-              <li>Training Coverage and Compliance Matrix for system response</li>
+              ${view.sections.map(([anchor, text]) => `<li><a href="#${anchor}">${text}</a></li>`).join('')}
             </ul>
           </div>
         </div>
@@ -841,39 +1436,59 @@
         selectedCaseId = data.length ? data[0].id : null;
       }
 
-      $('caseTable').innerHTML = data.map(c => `
-        <tr>
-          <td><strong>${c.id}</strong></td>
-          <td>${c.type}</td>
+      $('caseTable').innerHTML = data.map(c => {
+        const si = Math.min(c.stage, stages.length - 1);
+        const stageCell = c.stage >= stages.length
+          ? `<span class="badge status-closed">Complete</span>`
+          : stageChip(si);
+        return `
+        <tr class="${c.id === selectedCaseId ? 'selected' : ''}">
+          <td>
+            <button class="case-link" onclick="selectCase('${c.id}')" aria-label="View analysis for case ${c.id}">${c.id}</button>
+            <div class="small" style="font-size:12px; line-height:1.3;">${c.type}</div>
+          </td>
           <td><span class="badge ${statusBadgeClass(c.status)}">${c.status}</span></td>
           <td><span class="badge ${riskBadgeClass(c.risk)}">${c.risk}</span></td>
           <td>${c.days}</td>
+          <td>${stageCell}</td>
           <td>${c.recommendation}</td>
-          <td>
-            <button class="secondary-btn" onclick="selectCase('${c.id}')">View Analysis</button>
-          </td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
 
       renderAnalysisPanel();
     }
 
     function renderTraining() {
-      $('training').innerHTML = training.map(t => `
+      $('trainingBars').innerHTML = training.map(t => `
         <div>
           <div class="small">${t.label} (${t.val}%)</div>
-          <div class="bar">
+          <div class="bar" role="progressbar" aria-label="${t.label} training completion" aria-valuenow="${t.val}" aria-valuemin="0" aria-valuemax="100">
             <div class="fill" style="width:${t.val}%"></div>
           </div>
         </div>
       `).join('');
     }
 
+    function renderLogic(){
+      $('factorGrid').innerHTML = decisionFactors.map((f, i) => `
+        <div class="mini-card">
+          <div class="mini-title">Factor ${i + 1}</div>
+          <strong>${f.name}</strong>
+          <div class="small">${f.text}</div>
+        </div>`).join('');
+
+      $('flowChips').innerHTML = stages.map((_, i) =>
+        stageChip(i) + (i < stages.length - 1 ? '<span class="arrow" aria-hidden="true">→</span>' : '')
+      ).join('');
+    }
+
     function renderMatrix() {
       $('matrix').innerHTML = matrix.map(m => `
         <tr>
-          <td>${m.req}</td>
+          <td><strong>${m.req}</strong></td>
           <td>${m.ctrl}</td>
+          <td>${m.ev}</td>
+          <td>${stageChip(m.stage)}</td>
           <td><span class="badge ${m.risk.toLowerCase()}">${m.risk}</span></td>
         </tr>
       `).join('');
@@ -887,10 +1502,19 @@
         return;
       }
 
+      const position = current.stage >= stages.length
+        ? '<span class="badge status-closed">All 6 stages complete</span>'
+        : `${stageChip(current.stage)} <span class="small">Stage ${current.stage + 1} of 6</span>`;
+
       $('analysisPanel').innerHTML = `
         <div class="analysis-id">${current.id} • ${current.type}</div>
         <h3>${current.recommendation}</h3>
         <div class="small">${current.summary}</div>
+
+        <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="mini-title" style="margin:0;">Workflow position</span> ${position}
+          <button class="secondary-btn" onclick="setWorkflowCase('${current.id}'); location.hash='workflow';">Show on workflow</button>
+        </div>
 
         <div class="analysis-grid">
           <div class="mini-card">
@@ -908,6 +1532,7 @@
               <li><strong>Evidence:</strong> ${current.factors.evidence}</li>
               <li><strong>Policy Alignment:</strong> ${current.factors.policy}</li>
               <li><strong>Community Risk:</strong> ${current.factors.communityRisk}</li>
+              <li><strong>Operational Response:</strong> ${current.factors.operational}</li>
             </ul>
           </div>
         </div>
@@ -928,40 +1553,47 @@
       `;
     }
 
-    function toggleActive(id) {
-      document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
-      $(id).classList.add('active');
-    }
-
     function setFilter(filter, buttonId){
       currentFilter = filter;
-      toggleActive(buttonId);
+      document.querySelectorAll('.controls button').forEach(b => {
+        const on = b.id === buttonId;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+      });
       renderCaseTable();
     }
 
     function selectCase(id){
       selectedCaseId = id;
-      renderAnalysisPanel();
+      renderCaseTable();
+      // Keep the workflow graphic in sync with the analysis panel
+      wfCase = id;
+      renderWorkflowButtons();
+      renderWorkflow();
     }
 
     function selectStakeholder(key){
       selectedStakeholder = key;
-      document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
-      $(`role-${key}-btn`).classList.add('active');
+      renderRoleButtons();
       renderStakeholderPanel();
     }
 
     window.selectCase = selectCase;
     window.selectStakeholder = selectStakeholder;
+    window.setWorkflowCase = setWorkflowCase;
 
     $('allBtn').onclick = () => setFilter('all', 'allBtn');
     $('highBtn').onclick = () => setFilter('high', 'highBtn');
     $('openBtn').onclick = () => setFilter('open', 'openBtn');
 
+    renderWorkflowButtons();
+    renderWorkflow();
     renderStats();
+    renderRoleButtons();
     renderStakeholderPanel();
     renderCaseTable();
     renderTraining();
+    renderLogic();
     renderMatrix();
   </script>
 </body>
