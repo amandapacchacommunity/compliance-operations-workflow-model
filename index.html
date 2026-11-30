@@ -328,32 +328,36 @@
       font-weight:700;
     }
 
-    .tooltip{
-      visibility:hidden;
-      opacity:0;
-      transition:.15s;
-      position:absolute;
-      bottom:130%;
-      left:50%;
-      transform:translateX(-50%);
+    /* ---------- Hover info notes (one shared pop-up) ---------- */
+    .tip-pop{
+      position:fixed;
+      z-index:100;
+      max-width:300px;
       background:#111827;
-      color:#fff;
-      padding:8px 10px;
-      border-radius:8px;
-      width:260px;
-      font-size:12px;
-      font-weight:400;
-      line-height:1.45;
-      text-align:left;
-      z-index:30;
-      box-shadow:var(--shadow);
+      color:#f9fafb;
+      padding:10px 12px;
+      border-radius:10px;
+      font-size:12.5px;
+      line-height:1.5;
+      box-shadow:0 12px 28px rgba(15,23,42,.28);
+      pointer-events:none;
+      opacity:0;
+      transform:translateY(4px);
+      transition:opacity .12s ease, transform .12s ease;
     }
+    .tip-pop.show{ opacity:1; transform:none; }
+    .tip-pop strong{ display:block; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:#93c5fd; margin-bottom:3px; }
+    .tip-pop .tip-extra{ margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,.15); color:#d1d5db; }
 
-    .info:hover .tooltip,
-    .info:focus .tooltip{
-      visibility:visible;
-      opacity:1;
+    .term{
+      border-bottom:1.5px dotted var(--accent);
+      cursor:help;
+      text-decoration:none;
     }
+    .term:hover, .term:focus{ background:var(--soft); border-radius:3px; outline:none; }
+    [data-tip]{ cursor:help; }
+    button[data-tip], .ribbon[data-tip]{ cursor:pointer; }
+    th[data-tip]{ text-decoration:underline dotted; text-underline-offset:3px; }
 
     .bars{
       display:grid;
@@ -648,14 +652,16 @@
         <span class="tag">Factor-based recommendations</span>
         <span class="tag synthetic">Synthetic data</span>
       </div>
+      <p class="small" style="margin:12px 0 0;">
+        Tip: hover over (or tap) <span class="term" tabindex="0" data-tip-title="Info notes" data-tip="Dotted-underlined terms, badges, metrics, ribbons, and column headers all open a short note like this one.">dotted terms</span>, badges, and the
+        <span class="info" style="margin:0 2px;" aria-hidden="true">i</span> icons for definitions.
+      </p>
     </header>
 
     <section class="section" id="workflow">
       <h2>
         Workflow at a Glance
-        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-          <span class="tooltip" role="tooltip">Each ribbon is one workflow stage. Cases enter on the left and exit on the right once documented follow-up is complete. Select a case to see how far it has progressed.</span>
-        </span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Each ribbon is one workflow stage. Cases enter on the left and exit on the right once documented follow-up is complete. Select a case to see how far it has progressed."><span aria-hidden="true">i</span></span>
       </h2>
       <p class="small" style="margin:0;">
         Hover a ribbon or a stage card to trace it. Select a case to see which stages are complete, in progress, or not yet started.
@@ -680,9 +686,7 @@
     <section class="section" id="metrics">
       <h2>
         Metrics Snapshot
-        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-          <span class="tooltip" role="tooltip">Illustrative metrics showing how compliance operations can be monitored over time.</span>
-        </span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Illustrative metrics showing how compliance operations can be monitored over time."><span aria-hidden="true">i</span></span>
       </h2>
       <div class="grid stats" id="stats"></div>
     </section>
@@ -690,9 +694,7 @@
     <section class="section" id="stakeholders">
       <h2>
         Stakeholder Views
-        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-          <span class="tooltip" role="tooltip">Each view reframes the same synthetic compliance model around the priorities of a different campus leader.</span>
-        </span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Each view reframes the same synthetic compliance model around the priorities of a different campus leader."><span aria-hidden="true">i</span></span>
       </h2>
 
       <div class="stakeholder-layout">
@@ -709,9 +711,7 @@
       <section class="section">
         <h2>
           Case Review Table
-          <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-            <span class="tooltip" role="tooltip">Each row includes a modeled case study and structured recommendation analysis.</span>
-          </span>
+          <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Each row includes a modeled case study and structured recommendation analysis."><span aria-hidden="true">i</span></span>
         </h2>
 
         <div class="controls" role="group" aria-label="Filter cases">
@@ -727,8 +727,8 @@
                 <th scope="col">Case</th>
                 <th scope="col">Status</th>
                 <th scope="col">Risk</th>
-                <th scope="col">Days</th>
-                <th scope="col">Stage</th>
+                <th scope="col" tabindex="0" data-tip-title="Days" data-tip="Calendar days since the report was received. For closed cases, total days to resolution.">Days</th>
+                <th scope="col" tabindex="0" data-tip-title="Stage" data-tip="The workflow stage the case is in now. Hover a stage chip for what happens there.">Stage</th>
                 <th scope="col">Recommendation</th>
               </tr>
             </thead>
@@ -745,9 +745,7 @@
       <section class="section">
         <h2>
           Case Study Analysis
-          <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-            <span class="tooltip" role="tooltip">Select any case to view the modeled reasoning behind the determination and recommendation.</span>
-          </span>
+          <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Select any case to view the modeled reasoning behind the determination and recommendation."><span aria-hidden="true">i</span></span>
         </h2>
 
         <div class="analysis-panel" id="analysisPanel" aria-live="polite">
@@ -759,9 +757,7 @@
     <section class="section" id="training">
       <h2>
         Training Coverage
-        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-          <span class="tooltip" role="tooltip">Training supports prevention, awareness, and reporting consistency across stakeholder groups.</span>
-        </span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Training supports prevention, awareness, and reporting consistency across stakeholder groups."><span aria-hidden="true">i</span></span>
       </h2>
 
       <div class="bars" id="trainingBars"></div>
@@ -774,9 +770,7 @@
     <section class="section" id="logic">
       <h2>
         How Recommendations Are Determined
-        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-          <span class="tooltip" role="tooltip">Recommendations are modeled from multiple review factors rather than a single trigger.</span>
-        </span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Recommendations are modeled from multiple review factors rather than a single trigger."><span aria-hidden="true">i</span></span>
       </h2>
 
       <p class="small">
@@ -796,9 +790,7 @@
     <section class="section" id="matrix-section">
       <h2>
         Compliance Matrix
-        <span class="info" tabindex="0" role="button" aria-label="About this section"><span aria-hidden="true">i</span>
-          <span class="tooltip" role="tooltip">Maps requirements to operational controls, documentation practices, and the workflow stage where each control applies.</span>
-        </span>
+        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Maps requirements to operational controls, documentation practices, and the workflow stage where each control applies."><span aria-hidden="true">i</span></span>
       </h2>
 
       <div class="table-wrap">
@@ -806,10 +798,10 @@
           <thead>
             <tr>
               <th scope="col">Requirement</th>
-              <th scope="col">Control</th>
-              <th scope="col">Evidence of control</th>
+              <th scope="col" tabindex="0" data-tip-title="Control" data-tip="A routine practice that makes sure a requirement is met every time, such as a log, checklist, or sign-off.">Control</th>
+              <th scope="col" tabindex="0" data-tip-title="Evidence of control" data-tip="The record an auditor would ask for to confirm the control actually happened.">Evidence of control</th>
               <th scope="col">Workflow stage</th>
-              <th scope="col">Risk</th>
+              <th scope="col" tabindex="0" data-tip-title="Risk" data-tip="How much exposure the institution would face if this control failed or was skipped.">Risk</th>
             </tr>
           </thead>
           <tbody id="matrix"></tbody>
@@ -1141,6 +1133,83 @@
     };
 
     /* =========================================================
+       GLOSSARY — terms auto-underlined in case and stakeholder text.
+       `match` is a regex source; the first match in each block of text gets a note.
+       ========================================================= */
+    const glossary = [
+      { match:'supportive (?:measures?|adjustments?|response)', title:'Supportive measures',
+        text:'Non-disciplinary supports, such as schedule changes, no-contact directives, or academic adjustments, that preserve a student\'s access while a matter is reviewed.' },
+      { match:'interim (?:support )?measures', title:'Interim measures',
+        text:'Temporary steps taken while a case is still open to protect safety or access. They come before any finding and do not assume an outcome.' },
+      { match:'formal (?:review|escalation|process escalation)', title:'Formal review',
+        text:'A structured process with documented evidence review, written findings, and decision-maker sign-off. Used when the factors call for more than an informal response.' },
+      { match:'corroborat(?:ion|ed|ing)', title:'Corroboration',
+        text:'Independent information, such as witnesses, records, or messages, that supports part of an account.' },
+      { match:'enhanced monitoring|ongoing monitoring', title:'Monitoring',
+        text:'Scheduled check-ins and review checkpoints after a decision, to confirm the conduct has stopped and supports are working.' },
+      { match:'notation', title:'Notation',
+        text:'A file note recording a minor matter and how it was resolved, so any future related conduct can be seen in context.' },
+      { match:'escalat(?:ion|e)', title:'Escalation',
+        text:'Moving a matter to a more formal process or a higher decision level because of its severity, pattern, or risk.' },
+      { match:'repeat[- ]concern(?: indicators| patterns)?', title:'Repeat concern',
+        text:'Two or more related reports about the same conduct or person. A key pattern signal, even when each report alone seems minor.' },
+      { match:'care pathways|continuity of care', title:'Care pathways',
+        text:'The planned sequence of referrals and supports (counseling, health, access services) a student is connected to after a report.' },
+      { match:'documentation quality|documentation completeness|documented reasoning', title:'Documentation quality',
+        text:'Whether the file shows the facts, the factors weighed, and why the decision followed. It is what makes a decision defensible on later review.' },
+      { match:'audit readiness', title:'Audit readiness',
+        text:'Being able to show, from records alone, that each requirement was met and each decision was reasoned.' },
+      { match:'proportionate', title:'Proportionality',
+        text:'The response matches the seriousness, pattern, and risk of the conduct: neither over- nor under-escalated.' }
+    ];
+
+    const escAttr = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    // Build data attributes for a pop-up note. `extra` adds a second, separated line.
+    function tip(title, text, extra){
+      return `data-tip-title="${escAttr(title || '')}" data-tip="${escAttr(text)}"${extra ? ` data-tip-extra="${escAttr(extra)}"` : ''}`;
+    }
+
+    // Underline the first occurrence of each glossary term in a plain-text string.
+    function annotate(text, used = new Set()){
+      let out = text;
+      glossary.forEach(g => {
+        if(used.has(g.title)) return;
+        const re = new RegExp(`\\b(${g.match})\\b`, 'i');
+        // Only replace outside tags we've already inserted
+        const parts = out.split(/(<[^>]+>[^<]*<\/span>)/);
+        for(let k = 0; k < parts.length; k += 2){
+          if(re.test(parts[k])){
+            parts[k] = parts[k].replace(re, m => `<span class="term" tabindex="0" ${tip(g.title, g.text)}>${m}</span>`);
+            used.add(g.title);
+            break;
+          }
+        }
+        out = parts.join('');
+      });
+      return out;
+    }
+
+    const riskNotes = {
+      High:'Needs elevated response or monitoring. Reviewed first when resources are limited.',
+      Medium:'Needs a corrective response but no restrictive measures. Reviewed on the standard timeline.',
+      Low:'Limited impact and no ongoing risk. Resolved with coaching or documentation.'
+    };
+    const statusNotes = {
+      Open:'Active. Evidence gathering or factor evaluation is still underway.',
+      Review:'Findings are being drafted or checked before a recommendation is made.',
+      Closed:'All six stages complete, with follow-up documented.'
+    };
+    const factorQuestions = [
+      'How serious was the impact on the people involved and on access to programs?',
+      'Have there been related reports before, or is the conduct continuing?',
+      'Do independent sources line up on the key points?',
+      'Which written standard does the conduct fall under, and how clearly?',
+      'Is there a realistic chance of further harm if nothing changes?',
+      'What does the institution need to do now: train, support, monitor, or escalate?'
+    ];
+
+    /* =========================================================
        STATE + HELPERS
        ========================================================= */
     const $ = id => document.getElementById(id);
@@ -1163,7 +1232,7 @@
     }
 
     function stageChip(i){
-      return `<span class="stage-chip" style="--c:${stageColor(i)}"><b>${pad(i + 1)}</b>${stages[i].name}</span>`;
+      return `<span class="stage-chip" style="--c:${stageColor(i)}" tabindex="0" ${tip(`Stage ${pad(i + 1)} · ${stages[i].name}`, stages[i].desc, 'Control: ' + stages[i].control)}><b>${pad(i + 1)}</b>${stages[i].name}</span>`;
     }
 
     function caseStageLabel(c){
@@ -1231,7 +1300,9 @@
         }))
       );
       $('wfCaseButtons').innerHTML = opts.map(o => `
-        <button class="${wfCase === o.id ? 'active' : ''}" aria-pressed="${wfCase === o.id}"
+        <button class="${wfCase === o.id ? 'active' : ''}" aria-pressed="${wfCase === o.id}" ${o.id === 'all'
+            ? tip('All cases', 'Show the share of all modeled cases that have completed each stage.')
+            : (c => tip(`${c.id} · ${c.type}`, c.recommendation, `${c.risk} risk · ${c.days} days · ${caseStageLabel(c)}`))(cases.find(x => x.id === o.id))}
           onclick="setWorkflowCase('${o.id}')">
           ${o.color ? `<span class="dot" style="background:${o.color}"></span>` : ''}${o.label}
         </button>`).join('');
@@ -1260,7 +1331,9 @@
           ? (state === 'done' ? `DONE · ${c.stageDays[i]}D` : state === 'current' ? `IN PROGRESS · ${c.stageDays[i]}D` : 'NOT STARTED')
           : `${st.pct}% COMPLETE`;
         markup += `
-          <g class="ribbon ${state}" data-stage="${i}" tabindex="-1">
+          <g class="ribbon ${state}" data-stage="${i}" tabindex="-1" ${tip(`Stage ${pad(i + 1)} · ${s.name}`, s.desc,
+              c ? `${c.id}: ${state === 'done' ? `complete in ${c.stageDays[i]} days` : state === 'current' ? `in progress, ${c.stageDays[i]} days so far` : 'not started'}`
+                : `${st.completed} of ${cases.length} cases complete · ${st.inStage} in this stage now · avg ${st.avgDays} days`)}>
             ${state === 'current' && c ? `<path class="wf-glow" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w + 12}"></path>` : ''}
             <path id="rib${i}" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w}"></path>
             <text dy="0.36em"><textPath href="#rib${i}" startOffset="10">${pad(i + 1)}  ${s.short}</textPath></text>
@@ -1317,7 +1390,7 @@
             <div class="stage-bar"><i style="width:${barPct}%"></i></div>
             <div class="stage-name">${s.name}</div>
             <p>${s.desc}</p>
-            <div class="stage-meta"><strong>Control</strong>${s.control}</div>
+            <div class="stage-meta"><strong><span class="term" tabindex="0" ${tip('Control', 'A routine practice that makes sure this stage is done the same way every time, and leaves a record.')}>Control</span></strong>${s.control}</div>
           </div>`;
       }).join('');
     }
@@ -1364,15 +1437,20 @@
       const bottleneck = activeTotals.indexOf(Math.max(...activeTotals));
 
       const cards = [
-        { l:'Avg Days', v:avgDays, n:'Average review duration across modeled cases' },
-        { l:'High Risk Cases', v:highRisk, n:'Cases requiring elevated response or monitoring' },
-        { l:'Open / Review', v:openCases, n:'Cases still requiring active attention' },
-        { l:'Slowest Stage', v:stages[bottleneck].name, n:`Most days logged by active cases (${activeTotals[bottleneck]} days)` },
-        { l:'Training Avg', v:trainingAvg, n:'Average synthetic completion across groups' }
+        { l:'Avg Days', v:avgDays, n:'Average review duration across modeled cases',
+          t:`Mean of total days across all ${cases.length} cases (${cases.map(c => c.days).join(', ')}). Watch for cases well above this number.` },
+        { l:'High Risk Cases', v:highRisk, n:'Cases requiring elevated response or monitoring',
+          t:`Cases rated High: ${cases.filter(c => c.risk === 'High').map(c => c.id).join(', ')}. These get reviewed first.` },
+        { l:'Open / Review', v:openCases, n:'Cases still requiring active attention',
+          t:`Cases not yet closed: ${cases.filter(isActive).map(c => `${c.id} (${caseStageLabel(c)})`).join(', ')}.` },
+        { l:'Slowest Stage', v:stages[bottleneck].name, n:`Most days logged by active cases (${activeTotals[bottleneck]} days)`,
+          t:'Adds up the days that open cases have spent in each stage. The stage with the most days is where work is piling up, which makes it the first place to look for added staff or checkpoints.' },
+        { l:'Training Avg', v:trainingAvg, n:'Average synthetic completion across groups',
+          t:`Simple average of ${training.map(t => `${t.label} ${t.val}%`).join(', ')}.` }
       ];
 
       $('stats').innerHTML = cards.map(c => `
-        <div class="card">
+        <div class="card" tabindex="0" ${tip(c.l, c.t)}>
           <div class="label">${c.l}</div>
           <div class="value">${c.v}</div>
           <div class="small">${c.n}</div>
@@ -1391,10 +1469,11 @@
 
     function renderStakeholderPanel(){
       const view = stakeholderViews[selectedStakeholder];
+      const used = new Set();
       $('stakeholderPanel').innerHTML = `
         <div class="analysis-id">Stakeholder View</div>
         <h3>${view.title}</h3>
-        <div class="small">${view.summary}</div>
+        <div class="small">${annotate(view.summary, used)}</div>
 
         <div class="metric-pills">
           ${view.metrics.map(m => `<div class="metric-pill">${m}</div>`).join('')}
@@ -1409,7 +1488,7 @@
           <div class="mini-card">
             <div class="mini-title">What this stakeholder would likely focus on</div>
             <ul class="steps-list">
-              ${view.priorities.map(item => `<li>${item}</li>`).join('')}
+              ${view.priorities.map(item => `<li>${annotate(item, used)}</li>`).join('')}
             </ul>
           </div>
           <div class="mini-card">
@@ -1423,7 +1502,7 @@
         <div class="recommendation-box">
           <strong>Why this view matters:</strong>
           <div class="small" style="margin-top:6px; color:var(--text);">
-            ${view.whyItMatters}
+            ${annotate(view.whyItMatters, used)}
           </div>
         </div>
       `;
@@ -1447,11 +1526,11 @@
             <button class="case-link" onclick="selectCase('${c.id}')" aria-label="View analysis for case ${c.id}">${c.id}</button>
             <div class="small" style="font-size:12px; line-height:1.3;">${c.type}</div>
           </td>
-          <td><span class="badge ${statusBadgeClass(c.status)}">${c.status}</span></td>
-          <td><span class="badge ${riskBadgeClass(c.risk)}">${c.risk}</span></td>
+          <td><span class="badge ${statusBadgeClass(c.status)}" tabindex="0" ${tip(c.status, statusNotes[c.status])}>${c.status}</span></td>
+          <td><span class="badge ${riskBadgeClass(c.risk)}" tabindex="0" ${tip(c.risk + ' risk', riskNotes[c.risk])}>${c.risk}</span></td>
           <td>${c.days}</td>
           <td>${stageCell}</td>
-          <td>${c.recommendation}</td>
+          <td>${annotate(c.recommendation)}</td>
         </tr>`;
       }).join('');
 
@@ -1460,7 +1539,7 @@
 
     function renderTraining() {
       $('trainingBars').innerHTML = training.map(t => `
-        <div>
+        <div tabindex="0" ${tip(`${t.label} training`, `${t.val}% of ${t.label.toLowerCase()} completed required annual training (synthetic).`, `${100 - t.val}% still outstanding.`)}>
           <div class="small">${t.label} (${t.val}%)</div>
           <div class="bar" role="progressbar" aria-label="${t.label} training completion" aria-valuenow="${t.val}" aria-valuemin="0" aria-valuemax="100">
             <div class="fill" style="width:${t.val}%"></div>
@@ -1471,7 +1550,7 @@
 
     function renderLogic(){
       $('factorGrid').innerHTML = decisionFactors.map((f, i) => `
-        <div class="mini-card">
+        <div class="mini-card" tabindex="0" ${tip(`Key question · ${f.name}`, factorQuestions[i])}>
           <div class="mini-title">Factor ${i + 1}</div>
           <strong>${f.name}</strong>
           <div class="small">${f.text}</div>
@@ -1489,7 +1568,7 @@
           <td>${m.ctrl}</td>
           <td>${m.ev}</td>
           <td>${stageChip(m.stage)}</td>
-          <td><span class="badge ${m.risk.toLowerCase()}">${m.risk}</span></td>
+          <td><span class="badge ${m.risk.toLowerCase()}" tabindex="0" ${tip(m.risk + ' risk', `If this control failed: ${m.risk === 'High' ? 'serious legal, safety, or reputational exposure.' : 'gaps that weaken consistency and need correction.'}`)}>${m.risk}</span></td>
         </tr>
       `).join('');
     }
@@ -1502,6 +1581,7 @@
         return;
       }
 
+      const used = new Set();
       const position = current.stage >= stages.length
         ? '<span class="badge status-closed">All 6 stages complete</span>'
         : `${stageChip(current.stage)} <span class="small">Stage ${current.stage + 1} of 6</span>`;
@@ -1509,7 +1589,7 @@
       $('analysisPanel').innerHTML = `
         <div class="analysis-id">${current.id} • ${current.type}</div>
         <h3>${current.recommendation}</h3>
-        <div class="small">${current.summary}</div>
+        <div class="small">${annotate(current.summary, used)}</div>
 
         <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="mini-title" style="margin:0;">Workflow position</span> ${position}
@@ -1520,7 +1600,7 @@
           <div class="mini-card">
             <div class="mini-title">Modeled Case Facts</div>
             <ul class="steps-list">
-              ${current.facts.map(item => `<li>${item}</li>`).join('')}
+              ${current.facts.map(item => `<li>${annotate(item, used)}</li>`).join('')}
             </ul>
           </div>
 
@@ -1540,14 +1620,14 @@
         <div class="mini-card">
           <div class="mini-title">Reasoning Behind Determination</div>
           <ul class="steps-list">
-            ${current.analysis.map(item => `<li>${item}</li>`).join('')}
+            ${current.analysis.map(item => `<li>${annotate(item, used)}</li>`).join('')}
           </ul>
         </div>
 
         <div class="recommendation-box">
           <strong>Determination:</strong>
           <div class="small" style="margin-top:6px; color:var(--text);">
-            ${current.determination}
+            ${annotate(current.determination, used)}
           </div>
         </div>
       `;
@@ -1581,6 +1661,82 @@
     window.selectCase = selectCase;
     window.selectStakeholder = selectStakeholder;
     window.setWorkflowCase = setWorkflowCase;
+
+    /* =========================================================
+       HOVER INFO NOTES — one shared pop-up for every [data-tip].
+       Opens on hover, keyboard focus, or tap; Esc closes.
+       Inside the SVG graphic it follows the pointer.
+       ========================================================= */
+    const tipEl = document.createElement('div');
+    tipEl.className = 'tip-pop';
+    tipEl.id = 'tipPop';
+    tipEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(tipEl);
+    let tipTarget = null;
+
+    function placeTip(el, x, y){
+      const r = x != null ? { left:x, right:x, top:y - 6, bottom:y + 14, width:0 } : el.getBoundingClientRect();
+      const t = tipEl.getBoundingClientRect();
+      const m = 10, navH = 56;
+      let left = r.left + r.width / 2 - t.width / 2;
+      left = Math.max(m, Math.min(left, window.innerWidth - t.width - m));
+      let top = r.top - t.height - 10;
+      if(top < navH + m) top = r.bottom + 10;
+      tipEl.style.left = left + 'px';
+      tipEl.style.top = top + 'px';
+    }
+
+    function showTip(el, x, y){
+      tipEl.replaceChildren();
+      if(el.dataset.tipTitle){
+        const h = document.createElement('strong');
+        h.textContent = el.dataset.tipTitle;
+        tipEl.appendChild(h);
+      }
+      const b = document.createElement('div');
+      b.textContent = el.dataset.tip;
+      tipEl.appendChild(b);
+      if(el.dataset.tipExtra){
+        const e = document.createElement('div');
+        e.className = 'tip-extra';
+        e.textContent = el.dataset.tipExtra;
+        tipEl.appendChild(e);
+      }
+      if(tipTarget && tipTarget !== el) tipTarget.removeAttribute('aria-describedby');
+      tipTarget = el;
+      el.setAttribute('aria-describedby', 'tipPop');
+      tipEl.classList.add('show');
+      placeTip(el, x, y);
+    }
+
+    function hideTip(){
+      if(tipTarget) tipTarget.removeAttribute('aria-describedby');
+      tipTarget = null;
+      tipEl.classList.remove('show');
+    }
+
+    const inSvg = el => !!(el && el.closest('svg'));
+
+    document.addEventListener('mouseover', e => {
+      const el = e.target.closest('[data-tip]');
+      if(tipTarget && !tipTarget.isConnected) hideTip();
+      if(el && el !== tipTarget) showTip(el, inSvg(el) ? e.clientX : null, inSvg(el) ? e.clientY : null);
+      else if(!el && tipTarget) hideTip();
+    });
+    document.addEventListener('mousemove', e => {
+      if(tipTarget && inSvg(tipTarget)) placeTip(tipTarget, e.clientX, e.clientY);
+    });
+    document.addEventListener('focusin', e => {
+      const el = e.target.closest('[data-tip]');
+      if(el) showTip(el); else hideTip();
+    });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape') hideTip(); });
+    window.addEventListener('scroll', () => {
+      if(tipTarget && !inSvg(tipTarget)) placeTip(tipTarget); else hideTip();
+    }, { passive:true });
+    window.addEventListener('resize', hideTip);
+    // Sections re-render on click; drop a note whose element was replaced
+    document.addEventListener('click', () => { if(tipTarget && !tipTarget.isConnected) hideTip(); });
 
     $('allBtn').onclick = () => setFilter('all', 'allBtn');
     $('highBtn').onclick = () => setFilter('high', 'highBtn');
