@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Compliance Operations Workflow Model</title>
-  <meta name="description" content="A demonstration model showing how compliance activities become structured workflows, metrics, controls, stakeholder views, and recommendation logic. Synthetic data." />
+  <meta name="description" content="How a campus report moves from intake to follow-up: six stages, the operations steps in each, and the federal, New York State, and New York City rules behind every step. Synthetic data." />
   <style>
     :root{
-      --bg:#f5f7fb;
+      --bg:#f6f7fb;
       --panel:#ffffff;
       --text:#1f2937;
       --muted:#6b7280;
@@ -19,719 +19,305 @@
       --danger:#b91c1c;
       --shadow:0 8px 24px rgba(15,23,42,.06);
 
-      /* Workflow stage palette — shared by the ribbon graphic, stage cards, and chips */
-      --s1:#0f766e;
-      --s2:#1d4ed8;
-      --s3:#6d28d9;
-      --s4:#be185d;
-      --s5:#c2410c;
-      --s6:#4d7c0f;
+      /* Workflow stage palette (ribbons, stage tabs, chips) */
+      --s1:#0f766e; --s2:#1d4ed8; --s3:#6d28d9; --s4:#be185d; --s5:#c2410c; --s6:#4d7c0f;
+
+      /* Jurisdiction badges */
+      --fed-bg:#dbeafe; --fed-fg:#1e3a8a;
+      --nys-bg:#d1fae5; --nys-fg:#065f46;
+      --nyc-bg:#ffedd5; --nyc-fg:#9a3412;
+      --prac-bg:#f3f4f6; --prac-fg:#4b5563;
     }
 
-    * { box-sizing:border-box; }
+    *{ box-sizing:border-box; }
     html{ scroll-behavior:smooth; }
     @media (prefers-reduced-motion: reduce){
       html{ scroll-behavior:auto; }
       *{ animation:none !important; transition:none !important; }
     }
-
     body{
       margin:0;
       font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
       background:var(--bg);
       color:var(--text);
+      font-size:15px;
+      line-height:1.55;
     }
-
     a{ color:var(--accent); }
-
-    :focus-visible{
-      outline:3px solid #93c5fd;
-      outline-offset:2px;
-    }
-
-    /* ---------- Top navigation ---------- */
-    .topnav{
-      position:sticky;
-      top:0;
-      z-index:50;
-      background:rgba(245,247,251,.92);
-      backdrop-filter:blur(8px);
-      border-bottom:1px solid var(--border);
-    }
-    .topnav-inner{
-      max-width:1240px;
-      margin:auto;
-      padding:10px 24px;
-      display:flex;
-      gap:6px;
-      overflow-x:auto;
-      white-space:nowrap;
-      font-size:13px;
-      font-weight:600;
-    }
-    .topnav a{
-      text-decoration:none;
-      color:var(--muted);
-      padding:6px 10px;
-      border-radius:999px;
-    }
-    .topnav a:hover{ background:#fff; color:var(--text); }
-
-    .container{
-      max-width:1240px;
-      margin:auto;
-      padding:24px;
-    }
-
-    .hero,
-    .section{
-      background:var(--panel);
-      border:1px solid var(--border);
-      padding:20px;
-      border-radius:18px;
-      margin-bottom:18px;
-      box-shadow:var(--shadow);
-      scroll-margin-top:64px;
-    }
-
-    .hero{
-      position:relative;
-      overflow:hidden;
-      padding-top:26px;
-    }
-    .hero::before{
-      content:"";
-      position:absolute;
-      inset:0 0 auto 0;
-      height:6px;
-      background:linear-gradient(90deg,var(--s1) 0 16.66%,var(--s2) 0 33.33%,var(--s3) 0 50%,var(--s4) 0 66.66%,var(--s5) 0 83.33%,var(--s6) 0);
-    }
-    .eyebrow{
-      font-size:12px;
-      font-weight:700;
-      letter-spacing:.12em;
-      text-transform:uppercase;
-      color:var(--muted);
-      margin-bottom:6px;
-    }
-    .hero-meta{
-      display:flex;
-      flex-wrap:wrap;
-      gap:8px;
-      margin-top:12px;
-    }
-    .tag{
-      font-size:12px;
-      font-weight:700;
-      padding:5px 10px;
-      border-radius:999px;
-      background:var(--soft);
-      color:var(--accent);
-    }
-    .tag.synthetic{ background:#fef3c7; color:var(--warn); }
-
-    h1{ margin:0 0 8px; }
-    h2{ margin:0 0 10px; }
-    h3{ margin:0 0 8px; }
-
-    .small{
-      color:var(--muted);
-      font-size:14px;
-      line-height:1.65;
-    }
-
-    .grid{
-      display:grid;
-      gap:14px;
-    }
-
-    .stats{
-      grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    }
-
-    .two-col{
-      grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
-      align-items:start;
-    }
-    .two-col .analysis-grid{ grid-template-columns:1fr; }
-
-    .stakeholder-layout{
-      display:grid;
-      grid-template-columns:320px 1fr;
-      gap:14px;
-      align-items:start;
-    }
-
-    .card{
-      border:1px solid var(--border);
-      border-radius:14px;
-      padding:14px;
-      background:#fff;
-    }
-
-    .label{
-      font-size:12px;
-      text-transform:uppercase;
-      letter-spacing:.05em;
-      color:var(--muted);
-      font-weight:700;
-    }
-
-    .value{
-      font-size:22px;
-      font-weight:800;
-      margin:4px 0;
-    }
-
-    .controls{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-bottom:12px;
-    }
+    :focus-visible{ outline:3px solid #93c5fd; outline-offset:2px; }
+    h1,h2,h3{ margin:0 0 8px; line-height:1.25; }
+    h2{ font-size:22px; }
+    h3{ font-size:17px; }
+    p{ margin:0 0 10px; }
+    .muted{ color:var(--muted); }
+    .small{ font-size:13.5px; color:var(--muted); }
 
     button{
       font:inherit;
       border:1px solid var(--border);
       border-radius:999px;
-      padding:9px 13px;
+      padding:8px 14px;
       background:#fff;
       cursor:pointer;
       font-weight:600;
       color:var(--text);
       transition:.15s ease;
     }
+    button:hover{ border-color:#cbd5e1; background:#fafcff; }
+    button.active{ background:var(--accent); color:#fff; border-color:var(--accent); }
 
-    button:hover{
-      border-color:#cbd5e1;
-      background:#fafcff;
-    }
-
-    button.active{
-      background:var(--accent);
-      color:#fff;
-      border-color:var(--accent);
-    }
-
-    .secondary-btn{
-      border-radius:10px;
-      padding:7px 10px;
-      font-size:13px;
-      white-space:nowrap;
-    }
-
-    .role-btn{
-      width:100%;
-      text-align:left;
-      border-radius:12px;
-      padding:12px 14px;
-      margin-bottom:8px;
-      font-size:14px;
-    }
-
-    .role-btn span{
-      display:block;
-      color:var(--muted);
-      font-size:12px;
-      font-weight:500;
-      margin-top:4px;
-    }
-
-    .role-btn.active span{
-      color:#dbeafe;
-    }
-
-    table{
-      width:100%;
-      border-collapse:collapse;
-      font-size:14px;
-    }
-
-    th, td{
-      padding:12px 10px;
+    /* ---------- Layout ---------- */
+    .topnav{
+      position:sticky; top:0; z-index:50;
+      background:rgba(246,247,251,.92);
+      backdrop-filter:blur(8px);
       border-bottom:1px solid var(--border);
-      text-align:left;
-      vertical-align:top;
     }
-
-    th{
-      font-size:12px;
-      color:var(--muted);
-      text-transform:uppercase;
-      letter-spacing:.04em;
+    .topnav-inner{
+      max-width:1180px; margin:auto; padding:10px 24px;
+      display:flex; align-items:center; gap:6px;
+      overflow-x:auto; white-space:nowrap; font-size:14px; font-weight:600;
     }
-
-    .case-link{
-      border-radius:8px;
-      padding:4px 10px;
-      font-weight:800;
-      color:var(--accent);
-      border-color:#bfdbfe;
-      background:#f5f8ff;
-      margin-bottom:4px;
-    }
-    .case-link:hover{ background:var(--accent); color:#fff; border-color:var(--accent); }
-    tr.selected td{ background:#f5f8ff; }
-    tr.selected td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
-
-    .badge{
-      display:inline-block;
-      padding:3px 8px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:700;
-      white-space:nowrap;
-    }
-
-    .high{ background:#fee2e2; color:var(--danger); }
-    .medium{ background:#fef3c7; color:var(--warn); }
-    .low{ background:#dcfce7; color:var(--good); }
-
-    .status-open{ background:#dbeafe; color:#1d4ed8; }
-    .status-review{ background:#ede9fe; color:#6d28d9; }
-    .status-closed{ background:#dcfce7; color:var(--good); }
-
-    .stage-chip{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      padding:4px 10px 4px 4px;
-      border-radius:999px;
-      font-size:12px;
-      font-weight:700;
-      color:#fff;
-      background:var(--c);
-      white-space:nowrap;
-    }
-    .stage-chip b{
-      background:rgba(255,255,255,.22);
-      border-radius:999px;
-      padding:1px 6px;
-      font-size:11px;
-    }
-
-    /* ---------- Info tooltips (hover, keyboard focus, and tap) ---------- */
-    .info{
-      display:inline-block;
-      margin-left:6px;
-      background:var(--accent);
-      color:#fff;
-      width:18px;
-      height:18px;
-      border-radius:50%;
-      text-align:center;
-      font-size:11px;
-      line-height:18px;
-      position:relative;
-      cursor:pointer;
-      vertical-align:middle;
-      font-weight:700;
-    }
-
-    /* ---------- Hover info notes (one shared pop-up) ---------- */
-    .tip-pop{
-      position:fixed;
-      z-index:100;
-      max-width:300px;
-      background:#111827;
-      color:#f9fafb;
-      padding:10px 12px;
-      border-radius:10px;
-      font-size:12.5px;
-      line-height:1.5;
-      box-shadow:0 12px 28px rgba(15,23,42,.28);
-      pointer-events:none;
-      opacity:0;
-      transform:translateY(4px);
-      transition:opacity .12s ease, transform .12s ease;
-    }
-    .tip-pop.show{ opacity:1; transform:none; }
-    .tip-pop strong{ display:block; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:#93c5fd; margin-bottom:3px; }
-    .tip-pop .tip-extra{ margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,.15); color:#d1d5db; }
-
-    .term{
-      border-bottom:1.5px dotted var(--accent);
-      cursor:help;
-      text-decoration:none;
-    }
-    .term:hover, .term:focus{ background:var(--soft); border-radius:3px; outline:none; }
-    [data-tip]{ cursor:help; }
-    button[data-tip], .ribbon[data-tip]{ cursor:pointer; }
-    th[data-tip]{ text-decoration:underline dotted; text-underline-offset:3px; }
-
-    .bars{
-      display:grid;
-      gap:12px;
-    }
-
-    .bar{
-      height:10px;
-      background:#eef2f7;
-      border-radius:999px;
-      overflow:hidden;
-    }
-
-    .fill{
-      height:100%;
-      background:linear-gradient(90deg,#60a5fa,#1d4ed8);
-    }
-
-    .analysis-panel,
-    .stakeholder-panel{
+    .topnav a{ text-decoration:none; color:var(--muted); padding:6px 10px; border-radius:999px; }
+    .topnav a:hover{ background:#fff; color:var(--text); }
+    .topnav .spacer{ flex:1; }
+    .container{ max-width:1180px; margin:auto; padding:24px; }
+    .section{
+      background:var(--panel);
       border:1px solid var(--border);
-      border-radius:16px;
-      padding:16px;
-      background:#fbfdff;
-      min-height:420px;
+      border-radius:18px;
+      padding:24px;
+      margin-bottom:20px;
+      box-shadow:var(--shadow);
+      scroll-margin-top:64px;
     }
+    .section-lead{ max-width:760px; color:var(--muted); margin-bottom:16px; }
 
-    .analysis-id{
-      font-size:12px;
-      font-weight:700;
-      color:var(--accent);
-      text-transform:uppercase;
-      letter-spacing:.05em;
-      margin-bottom:6px;
+    /* ---------- Hero ---------- */
+    .hero{ position:relative; overflow:hidden; padding-top:30px; }
+    .hero::before{
+      content:""; position:absolute; inset:0 0 auto 0; height:6px;
+      background:linear-gradient(90deg,var(--s1) 0 16.66%,var(--s2) 0 33.33%,var(--s3) 0 50%,var(--s4) 0 66.66%,var(--s5) 0 83.33%,var(--s6) 0);
     }
+    .eyebrow{ font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+    .hero h1{ font-size:clamp(26px,3.4vw,36px); max-width:820px; }
+    .hero p{ max-width:760px; color:#374151; }
+    .hero-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0 6px; }
+    .hero-stat{ border:1px solid var(--border); border-radius:14px; padding:12px 14px; background:#fbfcff; }
+    .hero-stat b{ display:block; font-size:24px; line-height:1.1; }
+    .hero-stat span{ font-size:13px; color:var(--muted); }
+    .how{
+      display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px;
+      margin-top:16px; padding:12px 14px; border-radius:14px;
+      background:var(--soft); border:1px solid #c7d2fe; font-size:14px;
+    }
+    .tour-btn{ background:var(--text); color:#fff; border-color:var(--text); }
+    .tour-btn:hover{ background:#000; color:#fff; }
 
-    .analysis-grid{
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:12px;
-      margin:14px 0;
+    /* ---------- Rule badges (the core interaction) ---------- */
+    .rule{
+      display:inline-flex; align-items:center; gap:5px;
+      font-size:12px; font-weight:700; line-height:1;
+      padding:5px 9px; border-radius:999px; border:1px solid transparent;
+      cursor:pointer; white-space:nowrap;
     }
+    .rule .j{ font-size:10.5px; letter-spacing:.06em; font-weight:800; }
+    .rule.fed{ background:var(--fed-bg); color:var(--fed-fg); }
+    .rule.nys{ background:var(--nys-bg); color:var(--nys-fg); }
+    .rule.nyc{ background:var(--nyc-bg); color:var(--nyc-fg); }
+    .rule.prac{ background:var(--prac-bg); color:var(--prac-fg); }
+    .rule:hover, .rule:focus{ border-color:currentColor; outline:none; }
+    .jur{ display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.06em; padding:3px 7px; border-radius:6px; }
+    .jur.fed{ background:var(--fed-bg); color:var(--fed-fg); }
+    .jur.nys{ background:var(--nys-bg); color:var(--nys-fg); }
+    .jur.nyc{ background:var(--nyc-bg); color:var(--nyc-fg); }
+    .jur.prac{ background:var(--prac-bg); color:var(--prac-fg); }
 
-    .mini-card{
-      border:1px solid var(--border);
-      background:#fff;
-      border-radius:12px;
-      padding:12px;
-    }
+    .legend-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:13px; color:var(--muted); }
 
-    .mini-title{
-      font-size:12px;
-      text-transform:uppercase;
-      color:var(--muted);
-      font-weight:700;
-      margin-bottom:6px;
-      letter-spacing:.04em;
-    }
-
-    .factor-list,
-    .steps-list{
-      margin:8px 0 0;
-      padding-left:18px;
-    }
-
-    .factor-list li,
-    .steps-list li{
-      margin-bottom:7px;
-      line-height:1.55;
-      color:var(--text);
-    }
-
-    .recommendation-box{
-      border-left:4px solid var(--accent);
-      background:#f8fbff;
-      border-radius:12px;
-      padding:12px 14px;
-      margin-top:14px;
-    }
-
-    .metric-pills{
-      display:flex;
-      flex-wrap:wrap;
-      gap:8px;
-      margin:12px 0 16px;
-    }
-
-    .metric-pill{
-      background:var(--soft);
-      color:var(--accent);
-      border-radius:999px;
-      padding:8px 12px;
-      font-size:13px;
-      font-weight:700;
-    }
-
-    .focus-grid{
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:12px;
-      margin-top:12px;
-    }
-
-    .table-wrap{
-      overflow:auto;
-    }
-
-    .footer-note{
-      color:var(--muted);
-      font-size:13px;
-      line-height:1.6;
-      margin-top:4px;
-    }
-
-    /* ---------- Workflow ribbon graphic ---------- */
-    .wf-controls{
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      gap:8px;
-      margin:6px 0 10px;
-    }
-    .wf-controls .label{ margin-right:4px; }
-    .wf-controls button{ font-size:13px; padding:7px 12px; }
-    .dot{
-      display:inline-block;
-      width:8px;
-      height:8px;
-      border-radius:50%;
-      margin-right:6px;
-      vertical-align:middle;
-    }
+    /* ---------- Ribbon graphic ---------- */
+    .case-picker{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:4px 0 8px; }
+    .case-picker .label{ font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-right:2px; }
+    .case-picker button{ font-size:13px; padding:6px 12px; }
+    .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
     button.active .dot{ background:#fff !important; }
-
-    .wf-scroll{
-      overflow-x:auto;
-      -webkit-overflow-scrolling:touch;
-    }
-    .wf-svg{
-      display:block;
-      width:100%;
-      min-width:720px;
-      height:auto;
-    }
+    .wf-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .wf-svg{ display:block; width:100%; min-width:720px; height:auto; }
     .ribbon{ transition:opacity .2s ease; cursor:pointer; }
-    .ribbon path{ fill:none; stroke-linecap:butt; }
-    .ribbon text{
-      fill:#fff;
-      font-size:10.5px;
-      font-weight:700;
-      letter-spacing:.06em;
-      pointer-events:none;
-    }
+    .ribbon path{ fill:none; }
+    .ribbon text{ fill:#fff; font-size:10.5px; font-weight:700; letter-spacing:.06em; pointer-events:none; }
     .ribbon .rib-desc{ font-weight:500; letter-spacing:.02em; }
     .ribbon.pending{ opacity:.16; }
     .wf.hovering .ribbon:not(.hl){ opacity:.22; }
-    .wf.hovering .ribbon.pending:not(.hl){ opacity:.1; }
-    .ribbon.hl{ opacity:1; }
-
-    .wf-glow{ fill:none; opacity:.25; animation:glow 2s ease-in-out infinite; }
+    .ribbon.hl, .ribbon.sel{ opacity:1; }
+    .wf-glow{ fill:none; animation:glow 2s ease-in-out infinite; }
     @keyframes glow{ 0%,100%{ opacity:.12; } 50%{ opacity:.38; } }
-
     .hub-big{ font-size:34px; font-weight:800; fill:var(--text); }
     .hub-sub{ font-size:13px; font-weight:700; fill:var(--text); }
     .hub-note{ font-size:12px; fill:var(--muted); }
     .end-label{ font-size:11px; font-weight:800; letter-spacing:.14em; fill:var(--muted); }
+    .swipe-hint{ display:none; font-size:12px; color:var(--muted); margin:0 0 4px; }
 
-    .stage-row{
-      display:grid;
-      grid-template-columns:repeat(6,minmax(0,1fr));
-      gap:10px;
-      margin-top:10px;
+    /* ---------- Stage tabs + detail ---------- */
+    .stage-tabs{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-top:14px; }
+    .stage-tab{
+      text-align:left; border-radius:12px; padding:10px 12px;
+      border:1px solid var(--border); border-top:5px solid var(--c);
+      background:#fff; font-weight:600;
     }
-    .stage-card{
-      border:1px solid var(--border);
-      border-top:6px solid var(--c);
-      border-radius:12px;
-      padding:12px;
-      background:#fff;
-      transition:box-shadow .15s ease, transform .15s ease, opacity .2s ease;
-      cursor:default;
-    }
-    .stage-card:hover,
-    .stage-card:focus,
-    .stage-card.hl{
-      box-shadow:0 8px 20px rgba(15,23,42,.10);
-      transform:translateY(-2px);
-      outline:none;
-    }
-    .stage-card.pending{ opacity:.55; }
-    .stage-num{
-      display:inline-block;
-      font-size:13px;
-      font-weight:800;
-      color:#fff;
-      background:var(--c);
-      border-radius:6px;
-      padding:2px 7px;
-    }
-    .stage-val{
-      font-size:24px;
-      font-weight:800;
-      margin:8px 0 2px;
-      color:var(--c);
-    }
-    .stage-val small{ font-size:12px; color:var(--muted); font-weight:600; }
-    .stage-bar{
-      height:5px;
-      border-radius:999px;
-      background:#eef2f7;
-      overflow:hidden;
-      margin:6px 0 10px;
-    }
-    .stage-bar i{ display:block; height:100%; background:var(--c); }
-    .stage-name{ font-weight:800; font-size:14px; margin-bottom:4px; }
-    .stage-card p{ margin:0 0 8px; font-size:12.5px; line-height:1.5; color:var(--muted); }
-    .stage-meta{ font-size:12px; line-height:1.45; border-top:1px dashed var(--border); padding-top:8px; }
-    .stage-meta strong{ display:block; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+    .stage-tab .n{ font-size:12px; font-weight:800; color:var(--c); }
+    .stage-tab .t{ display:block; font-size:14px; font-weight:800; color:var(--text); }
+    .stage-tab .s{ display:block; font-size:12px; color:var(--muted); font-weight:500; margin-top:2px; }
+    .stage-tab.active{ background:var(--c); border-color:var(--c); }
+    .stage-tab.active .n, .stage-tab.active .t, .stage-tab.active .s{ color:#fff; }
+    .stage-tab.pending{ opacity:.55; }
 
-    /* ---------- "Try it" prompts + reading key ---------- */
-    .try{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      font-size:12px;
-      font-weight:700;
-      color:#92400e;
-      background:#fef3c7;
-      border:1px solid #fde68a;
-      border-radius:999px;
-      padding:4px 10px;
+    .stage-detail{
+      margin-top:12px; border:1px solid var(--border); border-left:6px solid var(--c);
+      border-radius:14px; padding:18px 20px; background:#fcfcfe;
     }
-    .try b{
-      display:inline-grid;
-      place-items:center;
-      width:18px;
-      height:18px;
-      border-radius:50%;
-      background:#92400e;
-      color:#fff;
-      font-size:11px;
+    .stage-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px; margin-bottom:4px; }
+    .stage-head h3{ margin:0; }
+    .stage-status{ font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px; background:#fff; border:1px solid var(--border); }
+    .steps{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:10px; }
+    .step{
+      display:grid; grid-template-columns:28px 1fr; gap:10px;
+      background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px 14px;
     }
-    .wf-legend{
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      gap:8px 18px;
-      font-size:12.5px;
-      color:var(--text);
-      background:#f8fafc;
-      border:1px solid var(--border);
-      border-radius:12px;
-      padding:10px 14px;
-      margin-top:6px;
+    .step-icon{
+      width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+      font-size:12px; font-weight:800; color:#fff; background:var(--c);
     }
-    .wf-legend .key-title{ font-weight:800; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-    .sw{ display:inline-block; width:28px; height:10px; border-radius:3px; background:var(--s3); vertical-align:middle; margin-right:6px; }
-    .sw.current{ box-shadow:0 0 0 4px rgba(109,40,217,.3); }
-    .sw.pending{ opacity:.18; }
+    .step.done .step-icon{ background:var(--good); }
+    .step.todo .step-icon{ background:#fff; color:var(--muted); border:2px solid #cbd5e1; }
+    .step-text{ font-weight:700; }
+    .step-meta{ font-size:13px; color:var(--muted); margin:2px 0 8px; }
+    .step-meta b{ color:var(--text); font-weight:600; }
+    .step-rules{ display:flex; flex-wrap:wrap; gap:6px; }
+    .step > div{ min-width:0; }
+    tr[id^="rule-"] td{ cursor:default; }
+    .factor-strip{ margin-top:14px; font-size:13.5px; }
+    .factor-strip ol{ margin:6px 0 0; padding-left:20px; columns:2; column-gap:28px; }
+
+    /* ---------- Cases ---------- */
+    .cases-grid{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:18px; align-items:start; }
+    .cases-grid > *{ min-width:0; }
+    .filters{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    .filters button{ font-size:13px; padding:6px 12px; }
+    table{ width:100%; border-collapse:collapse; font-size:14px; }
+    th, td{ padding:11px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th{ font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    th[data-tip]{ text-decoration:underline dotted; text-underline-offset:3px; }
+    tr.selected td{ background:#f5f8ff; }
+    tr.selected td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
+    .table-wrap{ overflow:auto; }
+    .case-link{ border-radius:8px; padding:4px 10px; font-weight:800; color:var(--accent); border-color:#bfdbfe; background:#f5f8ff; }
+    .case-link:hover{ background:var(--accent); color:#fff; border-color:var(--accent); }
+    .badge{ display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .high{ background:#fee2e2; color:var(--danger); }
+    .medium{ background:#fef3c7; color:var(--warn); }
+    .low{ background:#dcfce7; color:var(--good); }
+    .status-open{ background:#dbeafe; color:#1d4ed8; }
+    .status-review{ background:#ede9fe; color:#6d28d9; }
+    .status-closed{ background:#dcfce7; color:var(--good); }
+    .stage-chip{
+      display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 4px;
+      border-radius:999px; font-size:12px; font-weight:700; color:#fff; background:var(--c); white-space:nowrap;
+    }
+    .stage-chip b{ background:rgba(255,255,255,.22); border-radius:999px; padding:1px 6px; font-size:11px; }
+    .panel{ border:1px solid var(--border); border-radius:16px; padding:18px; background:#fbfcff; }
+    .panel h3{ margin-bottom:4px; }
+    .mini{ border:1px solid var(--border); background:#fff; border-radius:12px; padding:12px 14px; margin-top:12px; }
+    .mini-title{ font-size:12px; text-transform:uppercase; color:var(--muted); font-weight:800; letter-spacing:.05em; margin-bottom:6px; }
+    .mini ul{ margin:0; padding-left:18px; }
+    .mini li{ margin-bottom:6px; }
+    .determination{ border-left:4px solid var(--accent); background:#f5f8ff; border-radius:12px; padding:12px 14px; margin-top:12px; }
+    .progress{ display:flex; gap:3px; margin:10px 0 2px; }
+    .progress i{ flex:1; height:7px; border-radius:3px; background:var(--c); }
+    .progress i.todo{ opacity:.18; }
+
+    /* ---------- Rule library ---------- */
+    .lib-tabs{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .lib-controls{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+    .lib-controls input, .lib-controls select{
+      font:inherit; font-size:14px; padding:8px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text);
+    }
+    .lib-controls input{ flex:1 1 240px; min-width:200px; }
+    .lib-controls button{ font-size:13px; padding:6px 12px; }
+    .lib-count{ font-size:13px; color:var(--muted); margin-bottom:6px; }
+    .lib-row td{ cursor:pointer; }
+    .lib-row:hover td{ background:#fafbff; }
+    .lib-row.flash td{ background:#fef9c3; transition:background 1.2s ease; }
+    .lib-name{ font-weight:700; }
+    .lib-cite{ font-size:13px; color:var(--muted); }
+    .lib-detail td{ background:#fbfcff; cursor:default; }
+    .lib-detail ul{ margin:4px 0 8px; padding-left:18px; }
+    .lib-detail li{ margin-bottom:5px; }
+    .caret{ display:inline-block; width:12px; color:var(--muted); transition:transform .15s; }
+    .open .caret{ transform:rotate(90deg); }
+    .show-more{ margin-top:12px; }
+    .used-in{ display:flex; flex-wrap:wrap; gap:4px; }
+
+    .footer{ color:var(--muted); font-size:13px; line-height:1.6; padding:4px 2px 30px; }
+    .footer ul{ margin:6px 0; padding-left:18px; }
+
+    /* ---------- Shared pop-up note ---------- */
+    .tip-pop{
+      position:fixed; z-index:100; max-width:320px;
+      background:#111827; color:#f9fafb; padding:10px 12px; border-radius:10px;
+      font-size:12.5px; line-height:1.5; box-shadow:0 12px 28px rgba(15,23,42,.28);
+      pointer-events:none; opacity:0; transform:translateY(4px);
+      transition:opacity .12s ease, transform .12s ease;
+    }
+    .tip-pop.show{ opacity:1; transform:none; }
+    .tip-pop strong{ display:block; font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; color:#93c5fd; margin-bottom:3px; }
+    .tip-pop .tip-extra{ margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,.15); color:#d1d5db; }
+    [data-tip]{ cursor:help; }
+    .rule[data-tip], button[data-tip], .ribbon[data-tip]{ cursor:pointer; }
 
     /* ---------- Guided tour ---------- */
-    .tour-btn{
-      background:var(--text);
-      color:#fff;
-      border-color:var(--text);
-      font-weight:700;
-    }
-    .tour-btn:hover{ background:#000; color:#fff; }
-    .start-box{
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      gap:10px 14px;
-      margin-top:16px;
-      padding:12px 14px;
-      border-radius:14px;
-      background:var(--soft);
-      border:1px solid #c7d2fe;
-      font-size:14px;
-    }
     .tour{ position:fixed; inset:0; z-index:90; pointer-events:none; }
     .tour[hidden]{ display:none; }
     .tour-spot{
-      position:fixed;
-      border-radius:16px;
+      position:fixed; border-radius:16px;
       box-shadow:0 0 0 9999px rgba(15,23,42,.55), 0 0 0 3px #93c5fd;
       transition:top .25s ease, left .25s ease, width .25s ease, height .25s ease;
     }
     .tour-card{
-      pointer-events:auto;
-      position:fixed;
-      left:50%;
-      bottom:20px;
-      transform:translateX(-50%);
-      width:min(460px, calc(100% - 24px));
-      background:#fff;
-      border-radius:16px;
-      padding:16px 18px 14px;
-      box-shadow:0 20px 50px rgba(15,23,42,.35);
+      pointer-events:auto; position:fixed; left:50%; bottom:20px; transform:translateX(-50%);
+      width:min(460px, calc(100% - 24px)); background:#fff; border-radius:16px;
+      padding:16px 18px 14px; box-shadow:0 20px 50px rgba(15,23,42,.35);
     }
     .tour-card h3{ margin:4px 0 6px; font-size:18px; }
-    .tour-card p{ margin:0 0 12px; font-size:14px; line-height:1.55; color:var(--text); }
+    .tour-card p{ margin:0 0 12px; font-size:14px; }
     .tour-step{ font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
+    .tour-actions{ display:flex; align-items:center; gap:8px; }
+    .tour-actions button{ padding:7px 14px; font-size:13px; }
     .tour-dots{ display:flex; gap:5px; margin-right:auto; }
     .tour-dots i{ width:7px; height:7px; border-radius:50%; background:#cbd5e1; }
     .tour-dots i.on{ background:var(--accent); }
-    .tour-actions{ display:flex; align-items:center; gap:8px; }
-    .tour-actions button{ padding:7px 14px; font-size:13px; }
     .link-btn{ border:none; background:none; color:var(--muted); text-decoration:underline; padding:7px 4px; }
     .link-btn:hover{ background:none; color:var(--text); }
-    .nudge{
-      position:fixed;
-      right:18px;
-      bottom:18px;
-      z-index:80;
-      display:flex;
-      align-items:center;
-      gap:10px;
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:14px;
-      padding:10px 10px 10px 14px;
-      box-shadow:0 12px 30px rgba(15,23,42,.18);
-      font-size:14px;
-      font-weight:600;
-    }
-    .nudge[hidden]{ display:none; }
-    .nudge .x{ border:none; background:none; color:var(--muted); font-size:18px; padding:2px 6px; }
-    .swipe-hint{ display:none; font-size:12px; margin:2px 0 4px; }
-    @media (max-width: 760px){ .swipe-hint{ display:block; } }
-    @media print{ .tour, .nudge, .start-box, .try{ display:none !important; } }
 
-    /* ---------- Decision factors ---------- */
-    .factor-grid{
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:10px;
-      margin:12px 0;
+    @media (max-width: 1000px){
+      .stage-tabs{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .cases-grid{ grid-template-columns:minmax(0,1fr); }
+      .hero-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
-    .factor-grid .mini-card strong{ display:block; margin-bottom:4px; }
-    .flow-chips{
-      display:flex;
-      flex-wrap:wrap;
-      align-items:center;
-      gap:6px;
-      margin:12px 0;
+    @media (max-width: 760px){
+      .swipe-hint{ display:block; }
+      .factor-strip ol{ columns:1; }
+      .rule{ white-space:normal; text-align:left; line-height:1.3; }
     }
-    .flow-chips .arrow{ color:var(--muted); font-weight:700; }
-
-    @media (max-width: 1100px){
-      .stage-row{ grid-template-columns:repeat(3,minmax(0,1fr)); }
-    }
-
-    @media (max-width: 980px){
-      .two-col,
-      .analysis-grid,
-      .stakeholder-layout,
-      .focus-grid{
-        grid-template-columns:1fr;
-      }
-      .factor-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
-
     @media (max-width: 560px){
-      .container{ padding:14px; }
-      .stage-row,
-      .factor-grid{ grid-template-columns:1fr; }
+      .container{ padding:12px; }
+      .section{ padding:18px; }
+      .stage-tabs{ grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
-
     @media print{
-      .topnav, .controls, .wf-controls, .secondary-btn{ display:none; }
+      .topnav, .how, .tour, .case-picker, .filters, .lib-controls, .lib-tabs, .show-more{ display:none !important; }
       body{ background:#fff; }
-      .hero, .section{ box-shadow:none; break-inside:avoid; }
-      .analysis-panel, .stakeholder-panel{ min-height:0; }
+      .section{ box-shadow:none; break-inside:avoid; }
     }
   </style>
 </head>
@@ -739,212 +325,121 @@
   <nav class="topnav" aria-label="Sections">
     <div class="topnav-inner">
       <a href="#workflow">Workflow</a>
-      <a href="#metrics">Metrics</a>
-      <a href="#stakeholders">Stakeholders</a>
       <a href="#cases">Cases</a>
-      <a href="#training">Training</a>
-      <a href="#logic">Decision Logic</a>
-      <a href="#matrix-section">Compliance Matrix</a>
+      <a href="#library">Rule library</a>
+      <span class="spacer"></span>
+      <button class="tour-btn" style="padding:6px 12px; font-size:13px;" onclick="startTour()">▶ Tour</button>
     </div>
   </nav>
 
   <main class="container">
 
-    <header class="hero">
+    <header class="section hero">
       <div class="eyebrow">Compliance Operations Workflow Model</div>
-      <h1>From report to resolution, made visible</h1>
-      <p class="small">
-        This model demonstrates how compliance activities can be translated into structured workflows,
-        metrics, controls, stakeholder insights, and recommendation logic. Every case moves through the same
-        six documented stages, so leaders can see where work stands, why a recommendation was made, and which
-        control supports it.
+      <h1>How a campus report moves from intake to follow-up, and the rule behind every step</h1>
+      <p>
+        Every report follows the same six stages. Each stage lists the operations steps a team actually does: who owns
+        the step, when it is due, and the <strong>federal, New York State, or New York City</strong> requirement it satisfies.
+        Hover any rule badge to see the requirement; click it to open the full entry in the rule library.
       </p>
-      <div class="hero-meta">
-        <span class="tag">6-stage workflow</span>
-        <span class="tag">6 stakeholder views</span>
-        <span class="tag">Factor-based recommendations</span>
-        <span class="tag synthetic">Synthetic data</span>
-      </div>
-      <div class="start-box">
-        <span><strong>New here?</strong> A 60-second tour shows what each part means and what to click.</span>
-        <button class="tour-btn" onclick="startTour()">▶ Take the tour</button>
-        <span class="small" style="font-size:13px;">Or follow the <span class="try" style="padding:2px 8px;">Try it</span> prompts. Hover <span class="term" tabindex="0" data-tip-title="Info notes" data-tip="Dotted-underlined words, badges, metrics, colored bands, and column headers all open a short note like this one. On a phone, tap them.">dotted words</span> for definitions.</span>
+      <div class="hero-stats" id="heroStats"></div>
+      <div class="how">
+        <span><strong>How to read the badges:</strong></span>
+        <span class="legend-row">
+          <span class="jur fed">FED</span> Federal
+          <span class="jur nys">NYS</span> New York State
+          <span class="jur nyc">NYC</span> New York City
+          <span class="jur prac">PRACTICE</span> Good practice, not a legal rule
+        </span>
+        <button class="tour-btn" onclick="startTour()">▶ 60-second tour</button>
       </div>
     </header>
 
     <section class="section" id="workflow">
-      <h2>
-        Workflow at a Glance
-        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Each ribbon is one workflow stage. Cases enter on the left and exit on the right once documented follow-up is complete. Select a case to see how far it has progressed."><span aria-hidden="true">i</span></span>
-      </h2>
-      <p class="small" style="margin:0;">
-        Every case moves through the same six steps, left to right: a report comes in, evidence is reviewed, a decision is reached, and follow-up is completed.
-        Each colored band is one step.
+      <h2>1. The workflow</h2>
+      <p class="section-lead">
+        The six colored bands are the six stages, left to right. Pick a stage below the graphic to see its steps.
+        Pick a case to see which steps it has finished.
       </p>
 
-      <div class="wf-controls" role="group" aria-label="Show workflow progress for">
-        <span class="try"><b>1</b>Try it: pick a case to follow</span>
-        <div id="wfCaseButtons" style="display:contents;"></div>
+      <div class="case-picker" role="group" aria-label="Follow a case">
+        <span class="label">Follow a case</span>
+        <span id="casePicker" style="display:contents;"></span>
       </div>
 
       <div class="wf" id="wf">
-        <div class="small swipe-hint">↔ Swipe sideways to see the whole graphic.</div>
+        <div class="swipe-hint">↔ Swipe sideways to see the whole graphic.</div>
         <div class="wf-scroll">
           <svg class="wf-svg" id="wfSvg" viewBox="0 0 1000 400" role="img" aria-labelledby="wfTitle wfDesc">
             <title id="wfTitle">Six-stage compliance workflow</title>
-            <desc id="wfDesc">Six concentric ribbons, one per stage: Intake, Evidence Review, Evaluation Factors, Findings, Recommendation, and Follow-Up Actions. Each runs from report received on the left to resolved on the right.</desc>
+            <desc id="wfDesc">Six concentric ribbons, one per stage: Intake, Evidence Review, Evaluation, Findings, Decision and Notice, and Follow-Up. Each runs from report received on the left to resolved on the right.</desc>
           </svg>
         </div>
-        <div class="wf-legend" aria-label="How to read the graphic">
-          <span class="key-title">How to read it</span>
-          <span><i class="sw"></i>Step finished</span>
-          <span><i class="sw current"></i>Step in progress (glowing)</span>
-          <span><i class="sw pending"></i>Not started yet (faded)</span>
-          <span class="small" style="font-size:12.5px;">Hover any band or card for details. With “All cases”, the % shows how many cases finished each step.</span>
+      </div>
+
+      <div class="stage-tabs" id="stageTabs" role="tablist" aria-label="Stages"></div>
+      <div class="stage-detail" id="stageDetail" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <section class="section" id="cases">
+      <h2>2. Cases</h2>
+      <p class="section-lead">Four synthetic cases show the workflow in use. Pick a case ID to see the facts, how the factors were weighed, and where it stands.</p>
+      <div class="cases-grid">
+        <div>
+          <div class="filters" role="group" aria-label="Filter cases">
+            <button id="f-all" class="active" aria-pressed="true" onclick="setFilter('all')">All cases</button>
+            <button id="f-high" aria-pressed="false" onclick="setFilter('high')">High risk</button>
+            <button id="f-open" aria-pressed="false" onclick="setFilter('open')">Still open</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Case</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Risk</th>
+                  <th scope="col" tabindex="0" data-tip-title="Days" data-tip="Calendar days since the report was received. For closed cases, total days to resolution.">Days</th>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Recommendation</th>
+                </tr>
+              </thead>
+              <tbody id="caseTable"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="stage-row" id="stageRow"></div>
+        <div class="panel" id="analysisPanel" aria-live="polite"></div>
       </div>
     </section>
 
-    <section class="section" id="metrics">
-      <h2>
-        Metrics Snapshot
-        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Illustrative metrics showing how compliance operations can be monitored over time."><span aria-hidden="true">i</span></span>
-      </h2>
-      <p class="small" style="margin:0 0 10px;">A quick health check across all cases. Hover a number to see how it is calculated.</p>
-      <div class="grid stats" id="stats"></div>
-    </section>
-
-    <section class="section" id="stakeholders">
-      <h2>
-        Stakeholder Views
-        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Each view reframes the same synthetic compliance model around the priorities of a different campus leader."><span aria-hidden="true">i</span></span>
-      </h2>
-
-      <p class="small" style="margin:0 0 12px;">The same cases matter differently to different leaders. Choose a role to see what that person would watch and where to look on this page.</p>
-      <div class="stakeholder-layout">
-        <div class="card" role="group" aria-label="Select stakeholder">
-          <div class="try" style="margin-bottom:12px;"><b>2</b>Try it: click a leader's role</div>
-          <div id="roleButtons"></div>
-        </div>
-
-        <div class="stakeholder-panel" id="stakeholderPanel" aria-live="polite"></div>
+    <section class="section" id="library">
+      <h2>3. Rule library</h2>
+      <p class="section-lead">
+        Every requirement the workflow references, plus a searchable matrix of federal higher-education requirements
+        across operations: safety, financial aid, HR, privacy, research, and more.
+      </p>
+      <div class="lib-tabs" role="tablist" aria-label="Rule library views">
+        <button id="tab-used" class="active" role="tab" aria-selected="true" onclick="setLibTab('used')"></button>
+        <button id="tab-matrix" role="tab" aria-selected="false" onclick="setLibTab('matrix')"></button>
       </div>
-    </section>
-
-    <div class="grid two-col" id="cases" style="scroll-margin-top:64px;">
-      <section class="section">
-        <h2>
-          Case Review Table
-          <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Each row includes a modeled case study and structured recommendation analysis."><span aria-hidden="true">i</span></span>
-        </h2>
-
-        <div class="try" style="margin-bottom:10px;"><b>3</b>Try it: filter the list, then click a case ID</div>
-        <div class="controls" role="group" aria-label="Filter cases">
-          <button id="allBtn" class="active" aria-pressed="true">All Cases</button>
-          <button id="highBtn" aria-pressed="false">High Risk Only</button>
-          <button id="openBtn" aria-pressed="false">Open / Review</button>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Case</th>
-                <th scope="col">Status</th>
-                <th scope="col">Risk</th>
-                <th scope="col" tabindex="0" data-tip-title="Days" data-tip="Calendar days since the report was received. For closed cases, total days to resolution.">Days</th>
-                <th scope="col" tabindex="0" data-tip-title="Stage" data-tip="The workflow stage the case is in now. Hover a stage chip for what happens there.">Stage</th>
-                <th scope="col">Recommendation</th>
-              </tr>
-            </thead>
-            <tbody id="caseTable"></tbody>
-          </table>
-        </div>
-
-        <p class="small">
-          Select a case ID to open its analysis and show it on the workflow.<br />
-          Why this matters: Helps prioritize resources, support consistent review, and connect recommendations to documented reasoning.
-        </p>
-      </section>
-
-      <section class="section">
-        <h2>
-          Case Study Analysis
-          <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Select any case to view the modeled reasoning behind the determination and recommendation."><span aria-hidden="true">i</span></span>
-        </h2>
-
-        <div class="analysis-panel" id="analysisPanel" aria-live="polite">
-          <div class="small">Select a case to view the full analysis.</div>
-        </div>
-      </section>
-    </div>
-
-    <section class="section" id="training">
-      <h2>
-        Training Coverage
-        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Training supports prevention, awareness, and reporting consistency across stakeholder groups."><span aria-hidden="true">i</span></span>
-      </h2>
-
-      <div class="bars" id="trainingBars"></div>
-
-      <p class="small">
-        Why this matters: Strong training coverage reduces risk and improves awareness of institutional responsibilities.
-      </p>
-    </section>
-
-    <section class="section" id="logic">
-      <h2>
-        How Recommendations Are Determined
-        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Recommendations are modeled from multiple review factors rather than a single trigger."><span aria-hidden="true">i</span></span>
-      </h2>
-
-      <p class="small">
-        Recommendations in this model are based on a structured review of available information. No single factor determines the result.
-        These six factors are weighed together at the <strong>Evaluation Factors</strong> stage of the workflow.
-      </p>
-
-      <div class="try"><b>4</b>Try it: hover a factor to see the question it answers</div>
-      <div class="factor-grid" id="factorGrid"></div>
-
-      <div class="flow-chips" id="flowChips" aria-label="Workflow sequence"></div>
-
-      <p class="small">
-        Why this matters: Structured decision-making improves consistency, transparency, and accountability.
-      </p>
-    </section>
-
-    <section class="section" id="matrix-section">
-      <h2>
-        Compliance Matrix
-        <span class="info" tabindex="0" role="button" aria-label="About this section" data-tip="Maps requirements to operational controls, documentation practices, and the workflow stage where each control applies."><span aria-hidden="true">i</span></span>
-      </h2>
-
+      <div class="lib-controls" id="libControls"></div>
+      <div class="lib-count" id="libCount"></div>
       <div class="table-wrap">
         <table>
-          <thead>
-            <tr>
-              <th scope="col">Requirement</th>
-              <th scope="col" tabindex="0" data-tip-title="Control" data-tip="A routine practice that makes sure a requirement is met every time, such as a log, checklist, or sign-off.">Control</th>
-              <th scope="col" tabindex="0" data-tip-title="Evidence of control" data-tip="The record an auditor would ask for to confirm the control actually happened.">Evidence of control</th>
-              <th scope="col">Workflow stage</th>
-              <th scope="col" tabindex="0" data-tip-title="Risk" data-tip="How much exposure the institution would face if this control failed or was skipped.">Risk</th>
-            </tr>
-          </thead>
-          <tbody id="matrix"></tbody>
+          <thead id="libHead"></thead>
+          <tbody id="libBody"></tbody>
         </table>
       </div>
-
-      <p class="small">
-        Why this matters: Supports consistency, accountability, and audit readiness.
-      </p>
+      <div id="libMore"></div>
     </section>
 
-    <p class="footer-note">
-      Synthetic data. Demonstration purposes only. Roles shown are illustrative position titles, and no case reflects a real matter.<br />
-      Built by Amanda Paccha · Institutional Strategy, Governance &amp; Decision Support ·
+    <div class="footer">
+      <strong>About this model.</strong> Synthetic data for demonstration only; no case reflects a real matter. Rule summaries are
+      plain-language paraphrases current as of November 2026, not legal advice. Confirm requirements with counsel and the
+      responsible office before relying on them. The federal matrix is adapted from a higher-education compliance matrix
+      spreadsheet and does not yet include the 2024 Stop Campus Hazing Act, which appears in the workflow rules instead.
+      <br />Built by Amanda Paccha · Institutional Strategy, Governance &amp; Decision Support ·
       <a href="https://github.com/amandapacchacommunity/compliance-operations-workflow-model">View source</a>
-    </p>
+    </div>
   </main>
 
   <div class="tour" id="tour" hidden>
@@ -962,1040 +457,677 @@
     </div>
   </div>
 
-  <div class="nudge" id="nudge" hidden>
-    <span>New here? See how this works.</span>
-    <button class="tour-btn" onclick="startTour()">▶ Tour</button>
-    <button class="x" aria-label="Dismiss" onclick="dismissNudge()">×</button>
-  </div>
-
-  <style>
-    .sr-only{
-      position:absolute;width:1px;height:1px;padding:0;margin:-1px;
-      overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
-    }
-  </style>
-
+  <script src="data/federal-matrix.js"></script>
   <script>
     /* =========================================================
-       DATA (synthetic)
+       RULES referenced by the workflow steps.
+       jur: fed | nys | nyc | prac. `matrix` links a federal rule to its row in the federal matrix.
+       Plain-language summaries; see `url` for the source text.
        ========================================================= */
+    const RULES = {
+      'fed-crimelog': { jur:'fed', name:'Clery daily crime log', cite:'34 CFR 668.46(f)', deadline:'Within 2 business days',
+        req:'Record each crime reported to campus police or security (nature, date, time, general location, and disposition if known) within 2 business days. Keep the last 60 days open to the public.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.46', matrix:37171 },
+      'fed-warning': { jur:'fed', name:'Clery timely warnings and emergency notification', cite:'34 CFR 668.46(e)', deadline:'As soon as the threat is known',
+        req:'Alert the campus about Clery crimes that pose a threat to students and employees, without identifying victims. Use emergency notification procedures for an immediate threat.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.46', matrix:37171 },
+      'fed-firelog': { jur:'fed', name:'Clery fire log', cite:'34 CFR 668.49(d)', deadline:'Within 2 business days',
+        req:'Record every fire in on-campus student housing (nature, date, time, general location) within 2 business days. Keep the last 60 days open to the public.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.49', matrix:36995 },
+      'fed-missing': { jur:'fed', name:'Missing student notification', cite:'Higher Education Act; 34 CFR 668.46', deadline:'Per institutional policy',
+        req:'Institutions with on-campus housing must have a missing student notification policy and procedures.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.46', matrix:36996 },
+      'fed-titleix': { jur:'fed', name:'Title IX (2020 regulations)', cite:'34 CFR Part 106', deadline:'Promptly',
+        req:'Respond promptly to sex-based harassment, offer supportive measures, and follow the 2020 grievance process. The Department restored the 2020 rule in the CFR on September 29, 2026.',
+        url:'https://www.ed.gov/laws-and-policy/civil-rights-laws/title-ix-and-sex-discrimination/sex-discrimination-overview-of-law', matrix:37018 },
+      'fed-ferpa': { jur:'fed', name:'FERPA confidentiality', cite:'20 U.S.C. 1232g; 34 CFR Part 99', deadline:'Ongoing',
+        req:'Keep education records, including conduct files, confidential. Release them only with consent or under a FERPA exception.',
+        url:'https://www.law.cornell.edu/cfr/text/34/part-99', matrix:37206 },
+      'fed-clerystats': { jur:'fed', name:'Clery crime classification', cite:'34 CFR 668.46(c)', deadline:'Before the October 1 report',
+        req:'Count each report under its Clery category and geography, separate from the conduct outcome. Only sworn law enforcement can unfound a report; the hierarchy rule applies to the statistics.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.46', matrix:37171 },
+      'fed-asr': { jur:'fed', name:'Annual Security Report', cite:'20 U.S.C. 1092(f); 34 CFR 668.46', deadline:'October 1',
+        req:'Publish three years of crime statistics by Clery geography, plus security policies, by October 1 each year.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.46', matrix:37171 },
+      'fed-fire': { jur:'fed', name:'Annual Fire Safety Report', cite:'34 CFR 668.49(b)-(c)', deadline:'Annually',
+        req:'For each housing facility, report three years of fires and causes, injuries treated at a medical facility, deaths, and property damage, plus fire safety systems, drills held, and fire policies. Submit the statistics to the Department each year.',
+        url:'https://www.law.cornell.edu/cfr/text/34/668.49', matrix:36995 },
+      'fed-hazing': { jur:'fed', name:'Stop Campus Hazing Act', cite:'Pub. L. 118-173', deadline:'Report updated twice a year',
+        req:'Count hazing in Clery statistics, and publish a Campus Hazing Transparency Report of findings against student organizations, updated at least twice a year, with no personally identifiable information.',
+        url:'https://www.govinfo.gov/content/pkg/PLAW-118publ173/html/PLAW-118publ173.htm' },
 
-    // The six workflow stages. Colors are read from the CSS variables --s1 ... --s6.
+      'nys-6434': { jur:'nys', name:'Notify police within 24 hours', cite:'NY Educ. Law § 6434', deadline:'Within 24 hours',
+        req:'Notify the appropriate law enforcement agency as soon as practicable, and within 24 hours, of a report of a hate crime, a violent felony, or a missing student who lives in college housing.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6434' },
+      'nys-6443': { jur:'nys', name:"Students' Bill of Rights", cite:'NY Educ. Law § 6443', deadline:'Distributed annually',
+        req:"Adopt the state's Students' Bill of Rights in the code of conduct and distribute it to students every year.",
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6443' },
+      'nys-6444-rights': { jur:'nys', name:'Advise reporting individuals of their rights', cite:'NY Educ. Law § 6444(1)', deadline:'At first contact',
+        req:'Tell reporting individuals they can notify campus, local, or state police; get emergency access to a Title IX coordinator; disclose confidentially; get help with court proceedings; and withdraw at any time.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6444' },
+      'nys-6444-protect': { jur:'nys', name:'Protections and interim measures', cite:'NY Educ. Law § 6444(4)', deadline:'Promptly, with review on request',
+        req:'Offer no-contact orders, help with orders of protection, interim suspension of a student who poses a continuing threat, and reasonable academic, housing, employment, or transportation measures. Each gets prompt review on request.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6444' },
+      'nys-6444-record': { jur:'nys', name:'Keep the hearing record 5 years', cite:'NY Educ. Law § 6444(5)(b)(ii)', deadline:'At least 5 years',
+        req:'Preserve a full and fair record of any student conduct hearing for at least five years after the hearing.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6444' },
+      'nys-6444-notice': { jur:'nys', name:'Simultaneous written outcome notice', cite:'NY Educ. Law § 6444(5)(c)(ix)', deadline:'At the decision',
+        req:'Give all parties written or electronic notice of the outcome, including any sanctions, at the same time.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6444' },
+      'nys-6444-transcript': { jur:'nys', name:'Transcript notations', cite:'NY Educ. Law § 6444(6)', deadline:'At sanction',
+        req:'For Clery crimes of violence, note suspension or expulsion "after a finding of responsibility for a code of conduct violation" on the transcript, or "withdrew with conduct charges pending." Suspension notes stay at least a year after the suspension ends; expulsion notes are permanent.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/6444' },
+      'nys-6442': { jur:'nys', name:'Alcohol and drug amnesty', cite:'NY Educ. Law § 6442', deadline:'At intake',
+        req:"Adopt the state's amnesty policy so a student who reports violence in good faith is not disciplined for alcohol or drug use at or near the time of the incident.",
+        url:'https://nysenate.gov/legislation/laws/EDN/A129-B' },
+      'nys-6441': { jur:'nys', name:'Affirmative consent definition', cite:'NY Educ. Law § 6441', deadline:'In every sexual misconduct case',
+        req:'Use the state definition in the code of conduct: affirmative consent is a knowing, voluntary, and mutual decision among all participants to engage in sexual activity.',
+        url:'https://nysenate.gov/legislation/laws/EDN/A129-B' },
+      'nys-6440': { jur:'nys', name:'Article 129-B certificate of compliance', cite:'NY Educ. Law § 6440', deadline:'July 1 each year',
+        req:'File a certificate of compliance with Article 129-B with the State Education Department every year by July 1.',
+        url:'https://nysenate.gov/legislation/laws/EDN/A129-B' },
+      'nys-6445': { jur:'nys', name:'Campus climate assessment', cite:'NY Educ. Law § 6445', deadline:'At least every other year',
+        req:'Run an anonymous campus climate assessment at least every other year on awareness of the law, reporting, and the definition of affirmative consent.',
+        url:'https://nysenate.gov/legislation/laws/EDN/6445' },
+      'nys-hazing': { jur:'nys', name:'Campus rules against hazing', cite:'NY Educ. Law § 6450; Penal Law §§ 120.16-120.17', deadline:'Ongoing',
+        req:'Campus rules must prohibit conduct that recklessly or intentionally endangers mental or physical health and set penalties, which for an organization can include losing permission to operate on campus. Hazing that risks physical injury is also a state crime.',
+        url:'https://stophazing.org/policy/state-laws/new-york/' },
+      'nys-807': { jur:'nys', name:'College fire drills', cite:'NY Educ. Law § 807', deadline:'3 a year; 1 by December 1',
+        req:'Hold at least three fire drills a year in college buildings, one of them between September 1 and December 1.',
+        url:'https://www.nysenate.gov/legislation/laws/EDN/807' },
+      'nys-807b': { jur:'nys', name:'Annual college fire inspection', cite:'NY Educ. Law § 807-b', deadline:'Yearly, while in session',
+        req:'Have college buildings inspected for fire safety every year, while the college is in session.',
+        url:'https://nysenate.gov/legislation/laws/EDN/807-B' },
+      'nys-201g': { jur:'nys', name:'Harassment prevention policy and training', cite:'NY Labor Law § 201-g', deadline:'Every year',
+        req:'Every employer must keep a written sexual harassment prevention policy and give all employees interactive training every year.',
+        url:'https://nysenate.gov/legislation/laws/LAB/201-G' },
+
+      'nyc-fdny': { jur:'nyc', name:'Report fires to FDNY', cite:'NYC Fire Code § 401.2.1', deadline:'Immediately',
+        req:'Any owner, occupant, or other person who becomes aware of a fire must report it to the Fire Department immediately.',
+        url:'https://www.nyc.gov/assets/fdny/downloads/pdf/about/Chapter-04.pdf' },
+      'nyc-ll96': { jur:'nyc', name:'NYC harassment training', cite:'NYC Admin. Code § 8-107(30) (Local Law 96 of 2018)', deadline:'Every year; records 3 years',
+        req:'Employers with 15 or more employees must give annual interactive sexual harassment training and keep training records for at least three years.',
+        url:'https://nyc.gov/site/cchr/law/sexual-harassment-training-faqs.page' },
+
+      'prac-factors': { jur:'prac', name:'Documented factor review', cite:'Model practice', deadline:'Before findings',
+        req:'Weigh the six factors together and write down the reasoning, so similar cases get similar outcomes and decisions hold up on review.' },
+      'prac-findings': { jur:'prac', name:'Findings that link facts to factors', cite:'Model practice', deadline:'At findings',
+        req:'Write findings that tie each fact to the factor it supports, with reviewer sign-off.' },
+      'prac-close': { jur:'prac', name:'Closure check', cite:'Model practice', deadline:'At closure',
+        req:'Before closing, confirm sanctions were completed, supportive measures ended or continued on purpose, and every log entry shows the final disposition.' }
+    };
+
+    /* =========================================================
+       STAGES and the operations STEPS in each.
+       ========================================================= */
     const stages = [
-      { key:'intake',   name:'Intake',             short:'INTAKE',
-        desc:'Report received, logged, and screened for immediate safety needs.',
-        ribbon:'logged · screened · acknowledged',
-        control:'Intake log with 2-business-day acknowledgment' },
-      { key:'evidence', name:'Evidence Review',    short:'EVIDENCE REVIEW',
-        desc:'Interviews, documents, and digital records gathered and checked for consistency.',
-        ribbon:'interviews · records · corroboration',
-        control:'Evidence checklist and source log' },
-      { key:'factors',  name:'Evaluation Factors', short:'EVALUATION FACTORS',
-        desc:'Severity, pattern, evidence, policy, community risk, and response need weighed together.',
-        ribbon:'six factors weighed together',
-        control:'Structured factor worksheet' },
-      { key:'findings', name:'Findings',           short:'FINDINGS',
-        desc:'Documented conclusions that link each fact to the factors it supports.',
-        ribbon:'facts linked to factors',
-        control:'Written findings with reviewer sign-off' },
-      { key:'rec',      name:'Recommendation',     short:'RECOMMENDATION',
-        desc:'Proportionate response selected, with the reasoning recorded.',
-        ribbon:'proportionate · reasoned',
-        control:'Rationale statement on file' },
-      { key:'follow',   name:'Follow-Up Actions',  short:'FOLLOW-UP',
-        desc:'Supportive measures, training, or monitoring carried out, then a closure check.',
-        ribbon:'support · monitoring · closure',
-        control:'Follow-up tracker and closure review' }
+      { name:'Intake',            verb:'Receive, log, and assess', short:'INTAKE',
+        desc:'A report arrives. Log it, decide whether the campus or police must be alerted, and tell the reporting person their rights.',
+        ribbon:'log · notify · advise' },
+      { name:'Evidence Review',   verb:'Protect, gather, and preserve', short:'EVIDENCE REVIEW',
+        desc:'Put protections in place, collect interviews and records, and keep everything confidential.',
+        ribbon:'protect · gather · preserve' },
+      { name:'Evaluation',        verb:'Weigh the factors', short:'EVALUATION',
+        desc:'Weigh the six factors together, and classify the report for Clery separately from the conduct outcome.',
+        ribbon:'six factors weighed together' },
+      { name:'Findings',          verb:'Decide and document', short:'FINDINGS',
+        desc:'Write conclusions that link each fact to a factor, and keep the hearing record.',
+        ribbon:'facts linked to factors' },
+      { name:'Decision & Notice', verb:'Notify and sanction', short:'DECISION & NOTICE',
+        desc:'Tell all parties the outcome at the same time, apply sanctions and transcript notations, and record hazing findings.',
+        ribbon:'notice · sanction · record' },
+      { name:'Follow-Up',         verb:'Monitor, report, and train', short:'FOLLOW-UP',
+        desc:'Close the case, then feed the annual reports, drills, surveys, and training that keep the program compliant.',
+        ribbon:'close · report · train' }
     ];
 
-    // stage: index of the stage currently in progress (0–5); 6 means all stages complete.
-    // stageDays: days spent in each stage (sums to `days`).
+    const steps = [
+      // 0 Intake
+      { stage:0, text:'Log the report in the daily crime log', owner:'Campus Safety', when:'Within 2 business days', rules:['fed-crimelog','fed-clerystats'] },
+      { stage:0, text:'Log any fire in student housing and report it to FDNY', owner:'Residence Life + EHS', when:'FDNY immediately; log within 2 business days', rules:['nyc-fdny','fed-firelog'] },
+      { stage:0, text:'Notify local police of a violent felony, hate crime, or missing resident student', owner:'Campus Safety', when:'Within 24 hours', rules:['nys-6434','fed-missing'] },
+      { stage:0, text:'Decide whether a timely warning or emergency notice is needed', owner:'Clery Coordinator', when:'As soon as the threat is known', rules:['fed-warning'] },
+      { stage:0, text:"Advise the reporting person of their rights and share the Students' Bill of Rights", owner:'Title IX Coordinator', when:'At first contact', rules:['nys-6444-rights','nys-6443'] },
+      { stage:0, text:'Apply alcohol and drug amnesty for good-faith reporters', owner:'Community Standards', when:'At intake', rules:['nys-6442'] },
+      // 1 Evidence Review
+      { stage:1, text:'Put supportive and interim measures in place (no-contact orders, housing or class changes)', owner:'Title IX Coordinator + Dean of Students', when:'Promptly', rules:['fed-titleix','nys-6444-protect'] },
+      { stage:1, text:'Gather interviews, documents, and digital records; keep them confidential', owner:'Investigator', when:'Throughout', rules:['fed-ferpa'] },
+      { stage:1, text:'Update the crime log entry when new information arrives', owner:'Campus Safety', when:'Within 2 business days', rules:['fed-crimelog'] },
+      // 2 Evaluation
+      { stage:2, text:'Weigh the six factors and write down the reasoning', owner:'Decision-maker', when:'Before findings', rules:['prac-factors'], factors:true },
+      { stage:2, text:'Apply the state affirmative consent definition in sexual misconduct cases', owner:'Investigator', when:'Every sexual misconduct case', rules:['nys-6441'] },
+      { stage:2, text:'Classify the report for Clery statistics, separate from the conduct outcome', owner:'Clery Coordinator', when:'Before the October 1 report', rules:['fed-clerystats'] },
+      // 3 Findings
+      { stage:3, text:'Write findings that link each fact to the factor it supports', owner:'Decision-maker', when:'At findings', rules:['prac-findings'] },
+      { stage:3, text:'Preserve the full hearing record', owner:'Community Standards', when:'At least 5 years', rules:['nys-6444-record','fed-ferpa'] },
+      // 4 Decision & Notice
+      { stage:4, text:'Send the written outcome to all parties at the same time', owner:'Community Standards', when:'At the decision', rules:['nys-6444-notice'] },
+      { stage:4, text:'Apply sanctions and any required transcript notation', owner:'Registrar + Community Standards', when:'At sanction', rules:['nys-6444-transcript'] },
+      { stage:4, text:'Record hazing findings against student organizations', owner:'Student Life', when:'Report updated twice a year', rules:['fed-hazing','nys-hazing'] },
+      // 5 Follow-Up
+      { stage:5, text:'Confirm sanctions and measures are complete, then close the case and the log entry', owner:'Case Manager', when:'At closure', rules:['prac-close','fed-crimelog'] },
+      { stage:5, text:'Publish the Annual Security and Fire Safety Report', owner:'Clery Coordinator', when:'October 1', rules:['fed-asr','fed-fire'] },
+      { stage:5, text:'Hold residence hall fire drills and the annual fire inspection', owner:'EHS', when:'3 drills a year; inspection while in session', rules:['nys-807','nys-807b'] },
+      { stage:5, text:'File the Article 129-B certificate; run the climate survey', owner:'Compliance Office', when:'July 1; every other year', rules:['nys-6440','nys-6445'] },
+      { stage:5, text:'Deliver annual harassment prevention training and keep the records', owner:'Human Resources', when:'Every year; keep records 3 years', rules:['nys-201g','nyc-ll96'] }
+    ];
+
+    const factors = ['Severity of conduct','Pattern or repetition','Evidence strength','Policy alignment','Risk to community','Operational response need'];
+
+    // stage = index of the stage in progress (0-5); 6 = all complete. stageDays = days spent per stage.
     const cases = [
-      {
-        id:'C1',
-        type:'Investigation',
-        status:'Open',
-        risk:'High',
-        days:42,
-        stage:2,
-        stageDays:[2,18,22,0,0,0],
+      { id:'C1', type:'Investigation', status:'Open', risk:'High', days:42, stage:2, stageDays:[2,18,22,0,0,0],
         recommendation:'Formal review + interim measures',
-        summary:'Modeled report involving repeated conduct, corroborating messages, and an identified need for immediate response.',
-        facts:[
-          'Reporting party described repeated unwanted contact over a two-week period.',
-          'Two witness statements partially corroborated timeline and setting.',
-          'Digital messages supported pattern and contact frequency.',
-          'Initial safety concern warranted temporary supportive measures.'
-        ],
-        factors:{
-          severity:'High: conduct affected access and created ongoing disruption concerns.',
-          pattern:'Present: multiple related interactions were reported.',
-          evidence:'Moderate to strong: witness detail and digital records aligned on key points.',
-          policy:'Directly implicates conduct and reporting standards in the model.',
-          communityRisk:'Elevated: continued contact risk remained active at intake.',
-          operational:'Immediate: interim supportive measures and formal review are both needed now.'
-        },
-        analysis:[
-          'The recommendation is not based on allegation type alone.',
-          'Pattern and corroboration increased confidence in escalation beyond informal response.',
-          'Supportive measures were modeled because the reported conduct appeared ongoing at the time of review.'
-        ],
-        determination:'Escalate to formal review, maintain interim support measures, and document ongoing monitoring.'
-      },
-      {
-        id:'C2',
-        type:'Complaint',
-        status:'Closed',
-        risk:'Medium',
-        days:30,
-        stage:6,
-        stageDays:[1,10,6,4,3,6],
+        summary:'Repeated unwanted contact over two weeks, supported by witnesses and messages, with an active safety concern.',
+        facts:['Reporting party described repeated unwanted contact over a two-week period.','Two witness statements partly corroborated the timeline and setting.','Digital messages supported the pattern and frequency of contact.','An initial safety concern warranted temporary supportive measures.'],
+        factors:['High: conduct affected access and created ongoing disruption.','Present: multiple related interactions were reported.','Moderate to strong: witnesses and messages aligned on key points.','Directly implicates conduct and reporting standards.','Elevated: continued contact remained possible at intake.','Immediate: interim measures and formal review needed now.'],
+        determination:'Escalate to formal review, keep interim measures in place, and document ongoing monitoring.' },
+      { id:'C2', type:'Complaint', status:'Closed', risk:'Medium', days:30, stage:6, stageDays:[1,10,6,4,3,6],
         recommendation:'Targeted training + documented resolution',
-        summary:'Modeled complaint involving a single incident with limited harm, no repeat pattern, and partial corroboration.',
-        facts:[
-          'Complaint described inappropriate but isolated conduct in a group setting.',
-          'Witnesses confirmed part of the interaction but differed on tone and intent.',
-          'No prior related incidents were identified in the synthetic history.',
-          'No continuing safety concern was modeled after intake.'
-        ],
-        factors:{
-          severity:'Medium: conduct was inappropriate but limited in duration and scope.',
-          pattern:'Not established: no repeat conduct identified.',
-          evidence:'Moderate: some corroboration, but not all details were consistent.',
-          policy:'Conduct aligned with expectations requiring corrective response.',
-          communityRisk:'Low to moderate: little indication of ongoing harm.',
-          operational:'Targeted: training and documented follow-up are sufficient.'
-        },
-        analysis:[
-          'Because the conduct appeared isolated, the model prioritizes corrective intervention over formal escalation.',
-          'The recommendation balances accountability with the lower operational need for restrictive measures.',
-          'Documented closure remains important because isolated events may become pattern indicators later.'
-        ],
-        determination:'Use targeted training, written documentation, and follow-up rather than formal escalation.'
-      },
-      {
-        id:'C3',
-        type:'Investigation',
-        status:'Review',
-        risk:'High',
-        days:65,
-        stage:3,
-        stageDays:[3,30,20,12,0,0],
+        summary:'A single incident with limited harm, no repeat pattern, and partial corroboration.',
+        facts:['Complaint described inappropriate but isolated conduct in a group setting.','Witnesses confirmed part of the interaction but differed on tone and intent.','No prior related incidents were found.','No continuing safety concern after intake.'],
+        factors:['Medium: inappropriate but limited in duration and scope.','Not established: no repeat conduct identified.','Moderate: some corroboration, not all details consistent.','Calls for a corrective response.','Low to moderate: little sign of ongoing harm.','Targeted: training and documented follow-up are enough.'],
+        determination:'Use targeted training, written documentation, and follow-up rather than formal escalation.' },
+      { id:'C3', type:'Investigation', status:'Review', risk:'High', days:65, stage:3, stageDays:[3,30,20,12,0,0],
         recommendation:'Formal review + enhanced monitoring',
-        summary:'Modeled case with delayed resolution due to conflicting interviews, but high concern remained because of repeated reports and community impact.',
-        facts:[
-          'Case involved multiple interviews with inconsistencies in peripheral details.',
-          'Two separate reports raised related concerns within the same review window.',
-          'Evidence did not fully resolve every fact question, but key behavioral concerns remained consistent.',
-          'Operational delay resulted from additional review steps and follow-up interviews.'
-        ],
-        factors:{
-          severity:'High: impact on participation and environment was significant.',
-          pattern:'Present: separate reports suggested a repeat concern.',
-          evidence:'Moderate: not complete on every issue, but consistent on core themes.',
-          policy:'Aligned with standards requiring thorough review and response.',
-          communityRisk:'High: unresolved repeat concerns justified continued oversight.',
-          operational:'Elevated: enhanced monitoring and added review checkpoints are warranted.'
-        },
-        analysis:[
-          'The model distinguishes between incomplete certainty on every fact and sufficient basis for elevated response.',
-          'Repeated concerns can justify monitoring and formal review even where some details remain disputed.',
-          'Longer case duration here is treated as an operational flag, not a reason to reduce response.'
-        ],
-        determination:'Maintain formal review, document reason for delay, and apply enhanced monitoring based on repeat-concern indicators.'
-      },
-      {
-        id:'C4',
-        type:'Policy',
-        status:'Closed',
-        risk:'Low',
-        days:15,
-        stage:6,
-        stageDays:[1,3,2,2,2,5],
+        summary:'Conflicting interviews slowed the case, but two related reports keep concern high.',
+        facts:['Interviews were inconsistent on peripheral details.','Two separate reports raised related concerns in the same period.','Key behavioral concerns stayed consistent across sources.','Extra interviews and review steps caused the delay.'],
+        factors:['High: significant impact on participation and environment.','Present: separate reports suggest a repeat concern.','Moderate: incomplete on some issues, consistent on core themes.','Requires thorough review and response.','High: unresolved repeat concerns justify oversight.','Elevated: enhanced monitoring and added checkpoints.'],
+        determination:'Keep formal review open, document the reason for delay, and apply enhanced monitoring.' },
+      { id:'C4', type:'Policy', status:'Closed', risk:'Low', days:15, stage:6, stageDays:[1,3,2,2,2,5],
         recommendation:'Coaching + notation',
-        summary:'Modeled low-risk policy matter with clear facts, limited impact, and no indication of repeated behavior.',
-        facts:[
-          'Incident involved a straightforward policy deviation with immediate acknowledgment.',
-          'Documentation was complete at intake and did not require extended investigation.',
-          'No affected party requested additional measures in the model.',
-          'Resolution occurred quickly due to clear fact pattern.'
-        ],
-        factors:{
-          severity:'Low: limited institutional impact and no ongoing disruption.',
-          pattern:'Not present: no related history identified.',
-          evidence:'Strong: facts were clear and uncontested.',
-          policy:'Minor but documentable policy issue.',
-          communityRisk:'Low: no continuing risk indicators.',
-          operational:'Minimal: coaching and a file notation; no further response needed.'
-        },
-        analysis:[
-          'The model avoids over-escalating low-risk matters where coaching and documentation are sufficient.',
-          'Fast resolution is appropriate here because the fact pattern was clear and limited.',
-          'A notation remains useful to support consistency if future related conduct appears.'
-        ],
-        determination:'Resolve with coaching, notation, and closure rather than formal process escalation.'
-      }
-    ];
-
-    const training = [
-      { label:'Staff', val:88 },
-      { label:'Students', val:92 },
-      { label:'Safety', val:95 },
-      { label:'Supervisors', val:90 }
-    ];
-
-    const decisionFactors = [
-      { name:'Severity of conduct',       text:'Nature and impact of the behavior.' },
-      { name:'Pattern or repetition',     text:'Prior related incidents or continued conduct.' },
-      { name:'Evidence strength',         text:'Consistency, corroboration, and reliability of information.' },
-      { name:'Policy alignment',          text:'How conduct maps to defined standards or expectations.' },
-      { name:'Risk to community',         text:'Potential for continued harm or disruption.' },
-      { name:'Operational response need', text:'Whether training, monitoring, support measures, or formal escalation are warranted.' }
-    ];
-
-    const matrix = [
-      { req:'Reporting',              ctrl:'Tracking logs and review checkpoints',        ev:'Intake log; acknowledgment timestamps', stage:0, risk:'High' },
-      { req:'Investigations',         ctrl:'Structured workflow and documentation trail', ev:'Evidence checklist; interview notes',   stage:1, risk:'High' },
-      { req:'Decision documentation', ctrl:'Factor worksheet and written findings',       ev:'Signed findings; rationale statement',  stage:3, risk:'High' },
-      { req:'Follow-up',              ctrl:'Supportive measures and monitoring notes',    ev:'Follow-up tracker; closure review',     stage:5, risk:'Medium' },
-      { req:'Training',               ctrl:'Annual delivery and completion tracking',     ev:'Completion reports by group',           stage:5, risk:'Medium' }
-    ];
-
-    // Stakeholder views. `stages` = workflow stages this role watches most closely.
-    // `sections` = [anchor, why it's relevant] pairs specific to this role.
-    const stakeholderViews = {
-      wellbeing: {
-        title: 'Associate Vice President, Student Health, Wellbeing & Campus Support Services',
-        focus: 'Focus on wellbeing, supports, care pathways, and risk indicators',
-        summary: 'This view emphasizes how the model surfaces student wellbeing concerns, support needs, and care coordination signals across cases.',
-        priorities: [
-          'Supportive measure activation and continuity of care indicators',
-          'Student wellbeing impact across higher-risk or repeated matters',
-          'Connections between case trends and prevention or outreach planning',
-          'Cases where support response may need to remain active beyond initial review'
-        ],
-        metrics: ['Supportive measures', 'Repeat concern patterns', 'Wellbeing-linked escalation', 'Follow-up continuity'],
-        stages: [0, 5],
-        sections: [
-          ['workflow', 'Workflow: whether Intake screening and Follow-Up support are keeping pace'],
-          ['cases', 'Case Review: open high-risk cases where interim support is active'],
-          ['training', 'Training Coverage: prevention reach across groups']
-        ],
-        whyItMatters: 'This framing shows how compliance data can support care-centered decision-making without replacing professional judgment.'
-      },
-      dean: {
-        title: 'Dean of Students',
-        focus: 'Focus on student impact, escalation, continuity, and coordinated response',
-        summary: 'This view emphasizes case impact on student experience, escalation pathways, coordinated response, and institutional continuity.',
-        priorities: [
-          'Cases affecting student participation, campus climate, or broader student experience',
-          'Operational visibility into open matters and delayed resolutions',
-          'Cross-functional coordination between support, conduct, and response offices',
-          'Pattern monitoring for issues that may require broader student-facing interventions'
-        ],
-        metrics: ['Open/review volume', 'Average case duration', 'Escalation needs', 'Student impact patterns'],
-        stages: [1, 4],
-        sections: [
-          ['metrics', 'Metrics Snapshot: open volume and average duration'],
-          ['workflow', 'Workflow: where open cases are waiting'],
-          ['cases', 'Case Review: delayed or escalated matters']
-        ],
-        whyItMatters: 'This framing supports oversight of student response systems and helps identify when localized issues may need broader institutional action.'
-      },
-      titleix: {
-        title: 'Title IX Coordinator for Student Issues & Director of Student Wellness Education',
-        focus: 'Focus on response process, supportive measures, education, and consistency',
-        summary: 'This view emphasizes response consistency, supportive measures, education strategy, documentation quality, and procedural alignment.',
-        priorities: [
-          'Consistency in modeled recommendation logic across comparable cases',
-          'Supportive measure use and review timing',
-          'Education and prevention opportunities informed by recurring themes',
-          'Documented reasoning behind determinations and follow-up actions'
-        ],
-        metrics: ['Supportive response indicators', 'Training linkage', 'Case reasoning consistency', 'Documentation completeness'],
-        stages: [2, 3],
-        sections: [
-          ['logic', 'Decision Logic: the six factors applied to every case'],
-          ['cases', 'Case Study Analysis: reasoning behind each determination'],
-          ['training', 'Training Coverage: education linked to recurring themes']
-        ],
-        whyItMatters: 'This framing demonstrates how the model can support equitable process, educational intervention, and clear documentation.'
-      },
-      safety: {
-        title: 'Associate Vice President, Public Safety and Community Engagement',
-        focus: 'Focus on safety review, incident patterns, operational escalation, and coordination',
-        summary: 'This view emphasizes safety-related escalation, pattern identification, monitoring needs, and coordination points tied to operational response.',
-        priorities: [
-          'High-risk matters requiring immediate coordination or continued oversight',
-          'Pattern indicators that may affect community safety posture',
-          'Cases with repeat-contact or ongoing disruption signals',
-          'Operational delays that may warrant added review checkpoints'
-        ],
-        metrics: ['High-risk volume', 'Repeat concern cases', 'Monitoring needs', 'Safety-linked escalation'],
-        stages: [0, 5],
-        sections: [
-          ['cases', 'Case Review: filter to High Risk Only'],
-          ['workflow', 'Workflow: Intake safety screening and Follow-Up monitoring'],
-          ['matrix-section', 'Compliance Matrix: reporting and follow-up controls']
-        ],
-        whyItMatters: 'This framing helps connect case review to campus safety awareness, resource planning, and coordinated operational response.'
-      },
-      access: {
-        title: 'Executive Director, Student Access Services',
-        focus: 'Focus on access barriers, support continuity, and student participation impact',
-        summary: 'This view emphasizes barriers to participation, continuity of access, supportive adjustments, and the effect of case-related disruptions on students.',
-        priorities: [
-          'How conduct or case processes may disrupt access to learning or participation',
-          'Need for coordinated supportive adjustments during open matters',
-          'Patterns showing where case response intersects with student functioning',
-          'Documentation that supports continuity planning across units'
-        ],
-        metrics: ['Participation impact', 'Support continuity', 'Barrier indicators', 'Cross-unit follow-up'],
-        stages: [1, 5],
-        sections: [
-          ['workflow', 'Workflow: how long cases stay open before Follow-Up'],
-          ['cases', 'Case Study Analysis: participation impact in modeled facts'],
-          ['matrix-section', 'Compliance Matrix: follow-up documentation']
-        ],
-        whyItMatters: 'This framing shows how compliance operations can be interpreted through an access and continuity lens.'
-      },
-      standards: {
-        title: 'Director of Community Standards',
-        focus: 'Focus on conduct process, documentation quality, and corrective outcomes',
-        summary: 'This view emphasizes conduct process quality, corrective response, consistency of outcomes, and documentation discipline across cases.',
-        priorities: [
-          'Clear linkage between facts, factors, and resulting recommendation',
-          'Corrective responses proportionate to severity and pattern',
-          'Documentation practices that support fairness and later review',
-          'Distinguishing low-risk coaching matters from formal escalation matters'
-        ],
-        metrics: ['Corrective outcomes', 'Escalated reviews', 'Case closure quality', 'Recommendation consistency'],
-        stages: [3, 4],
-        sections: [
-          ['logic', 'Decision Logic: proportionality across factors'],
-          ['cases', 'Case Study Analysis: facts → factors → determination'],
-          ['matrix-section', 'Compliance Matrix: decision documentation controls']
-        ],
-        whyItMatters: 'This framing supports conduct administration by showing how structured reasoning can strengthen consistency and defensibility.'
-      }
-    };
-
-    /* =========================================================
-       GLOSSARY — terms auto-underlined in case and stakeholder text.
-       `match` is a regex source; the first match in each block of text gets a note.
-       ========================================================= */
-    const glossary = [
-      { match:'supportive (?:measures?|adjustments?|response)', title:'Supportive measures',
-        text:'Non-disciplinary supports, such as schedule changes, no-contact directives, or academic adjustments, that preserve a student\'s access while a matter is reviewed.' },
-      { match:'interim (?:support )?measures', title:'Interim measures',
-        text:'Temporary steps taken while a case is still open to protect safety or access. They come before any finding and do not assume an outcome.' },
-      { match:'formal (?:review|escalation|process escalation)', title:'Formal review',
-        text:'A structured process with documented evidence review, written findings, and decision-maker sign-off. Used when the factors call for more than an informal response.' },
-      { match:'corroborat(?:ion|ed|ing)', title:'Corroboration',
-        text:'Independent information, such as witnesses, records, or messages, that supports part of an account.' },
-      { match:'enhanced monitoring|ongoing monitoring', title:'Monitoring',
-        text:'Scheduled check-ins and review checkpoints after a decision, to confirm the conduct has stopped and supports are working.' },
-      { match:'notation', title:'Notation',
-        text:'A file note recording a minor matter and how it was resolved, so any future related conduct can be seen in context.' },
-      { match:'escalat(?:ion|e)', title:'Escalation',
-        text:'Moving a matter to a more formal process or a higher decision level because of its severity, pattern, or risk.' },
-      { match:'repeat[- ]concern(?: indicators| patterns)?', title:'Repeat concern',
-        text:'Two or more related reports about the same conduct or person. A key pattern signal, even when each report alone seems minor.' },
-      { match:'care pathways|continuity of care', title:'Care pathways',
-        text:'The planned sequence of referrals and supports (counseling, health, access services) a student is connected to after a report.' },
-      { match:'documentation quality|documentation completeness|documented reasoning', title:'Documentation quality',
-        text:'Whether the file shows the facts, the factors weighed, and why the decision followed. It is what makes a decision defensible on later review.' },
-      { match:'audit readiness', title:'Audit readiness',
-        text:'Being able to show, from records alone, that each requirement was met and each decision was reasoned.' },
-      { match:'proportionate', title:'Proportionality',
-        text:'The response matches the seriousness, pattern, and risk of the conduct: neither over- nor under-escalated.' }
-    ];
-
-    const escAttr = t => String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-
-    // Build data attributes for a pop-up note. `extra` adds a second, separated line.
-    function tip(title, text, extra){
-      return `data-tip-title="${escAttr(title || '')}" data-tip="${escAttr(text)}"${extra ? ` data-tip-extra="${escAttr(extra)}"` : ''}`;
-    }
-
-    // Underline the first occurrence of each glossary term in a plain-text string.
-    function annotate(text, used = new Set()){
-      let out = text;
-      glossary.forEach(g => {
-        if(used.has(g.title)) return;
-        const re = new RegExp(`\\b(${g.match})\\b`, 'i');
-        // Only replace outside tags we've already inserted
-        const parts = out.split(/(<[^>]+>[^<]*<\/span>)/);
-        for(let k = 0; k < parts.length; k += 2){
-          if(re.test(parts[k])){
-            parts[k] = parts[k].replace(re, m => `<span class="term" tabindex="0" ${tip(g.title, g.text)}>${m}</span>`);
-            used.add(g.title);
-            break;
-          }
-        }
-        out = parts.join('');
-      });
-      return out;
-    }
-
-    const riskNotes = {
-      High:'Needs elevated response or monitoring. Reviewed first when resources are limited.',
-      Medium:'Needs a corrective response but no restrictive measures. Reviewed on the standard timeline.',
-      Low:'Limited impact and no ongoing risk. Resolved with coaching or documentation.'
-    };
-    const statusNotes = {
-      Open:'Active. Evidence gathering or factor evaluation is still underway.',
-      Review:'Findings are being drafted or checked before a recommendation is made.',
-      Closed:'All six stages complete, with follow-up documented.'
-    };
-    const factorQuestions = [
-      'How serious was the impact on the people involved and on access to programs?',
-      'Have there been related reports before, or is the conduct continuing?',
-      'Do independent sources line up on the key points?',
-      'Which written standard does the conduct fall under, and how clearly?',
-      'Is there a realistic chance of further harm if nothing changes?',
-      'What does the institution need to do now: train, support, monitor, or escalate?'
+        summary:'A clear, low-impact policy deviation with no history and immediate acknowledgment.',
+        facts:['A straightforward policy deviation, acknowledged immediately.','Documentation was complete at intake.','No affected party requested measures.','Resolved quickly because the facts were clear.'],
+        factors:['Low: limited impact, no ongoing disruption.','Not present: no related history.','Strong: facts clear and uncontested.','Minor but documentable policy issue.','Low: no continuing risk.','Minimal: coaching and a file note.'],
+        determination:'Resolve with coaching, a file note, and closure rather than formal escalation.' }
     ];
 
     /* =========================================================
-       STATE + HELPERS
+       HELPERS + STATE
        ========================================================= */
     const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2,'0');
     const stageColor = i => `var(--s${i + 1})`;
-    const pad = n => String(n).padStart(2, '0');
-    const isActive = c => c.status === 'Open' || c.status === 'Review';
+    const isActive = c => c.status !== 'Closed';
+    const JUR_LABEL = { fed:'FED', nys:'NYS', nyc:'NYC', prac:'PRACTICE' };
+    const JUR_NAME = { fed:'Federal', nys:'New York State', nyc:'New York City', prac:'Good practice' };
+    const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const tip = (title, text, extra) =>
+      `data-tip-title="${esc(title || '')}" data-tip="${esc(text)}"${extra ? ` data-tip-extra="${esc(extra)}"` : ''}`;
 
-    let currentFilter = 'all';
-    let selectedCaseId = cases[0].id;
-    let selectedStakeholder = 'wellbeing';
-    let wfCase = 'all'; // 'all' or a case id
+    let wfCase = 'all';          // case followed in the workflow
+    let selStage = 0;            // stage shown in the detail panel
+    let selCase = 'C1';          // case shown in the analysis panel
+    let caseFilter = 'all';
+    let libTab = 'used';
+    let libJur = 'all';
+    let libQuery = '';
+    let libTopic = '';
+    let libDeadline = '';
+    let libLimit = 25;
+    const openRows = new Set();
 
-    function riskBadgeClass(risk){ return risk.toLowerCase(); }
+    // Which steps use each rule (for "Used in" links)
+    const ruleUse = {};
+    steps.forEach((s, i) => s.rules.forEach(r => (ruleUse[r] = ruleUse[r] || []).push(i)));
 
-    function statusBadgeClass(status){
-      const s = status.toLowerCase();
-      if(s === 'open') return 'status-open';
-      if(s === 'review') return 'status-review';
-      return 'status-closed';
-    }
-
-    function stageChip(i){
-      return `<span class="stage-chip" style="--c:${stageColor(i)}" tabindex="0" ${tip(`Stage ${pad(i + 1)} · ${stages[i].name}`, stages[i].desc, 'Control: ' + stages[i].control)}><b>${pad(i + 1)}</b>${stages[i].name}</span>`;
-    }
-
-    function caseStageLabel(c){
-      return c.stage >= stages.length ? 'Complete' : stages[c.stage].name;
-    }
-
-    function getFilteredCases(){
-      if(currentFilter === 'high') return cases.filter(c => c.risk === 'High');
-      if(currentFilter === 'open') return cases.filter(isActive);
-      return cases;
-    }
-
-    // Per-stage aggregate metrics across all modeled cases.
-    function stageStats(i){
-      const reached   = cases.filter(c => c.stage >= i).length;
-      const completed = cases.filter(c => c.stage > i).length;
-      const inStage   = cases.filter(c => c.stage === i).length;
-      const timed     = cases.filter(c => c.stageDays[i] > 0);
-      const avgDays   = timed.length ? Math.round(timed.reduce((a, c) => a + c.stageDays[i], 0) / timed.length) : 0;
-      return { reached, completed, inStage, avgDays, pct: Math.round(completed / cases.length * 100) };
-    }
-
-    // Status of stage i for a single case.
-    function stageStateFor(c, i){
+    function stageState(c, i){
+      if(!c) return 'done';
       if(c.stage > i) return 'done';
       if(c.stage === i) return 'current';
       return 'pending';
     }
+    function stageChip(i){
+      return `<span class="stage-chip" style="--c:${stageColor(i)}"><b>${pad(i + 1)}</b>${stages[i].name}</span>`;
+    }
+    function ruleBadge(id){
+      const r = RULES[id];
+      return `<button class="rule ${r.jur}" onclick="openRule('${id}')" ${tip(`${JUR_NAME[r.jur]} · ${r.cite}`, r.req, `Deadline: ${r.deadline}. Click to open it in the rule library.`)}>
+        <span class="j">${JUR_LABEL[r.jur]}</span>${esc(r.name)}</button>`;
+    }
 
     /* =========================================================
-       WORKFLOW RIBBON GRAPHIC
-       Six concentric ribbons: each enters from the left, bends up
-       into a semicircle, bends back down and exits to the right.
-       Stage 01 is the outermost ribbon; both side stacks read
-       01 → 06 from top to bottom.
+       HERO
+       ========================================================= */
+    function renderHero(){
+      const used = Object.values(RULES).filter(r => r.jur !== 'prac');
+      const jurs = new Set(used.map(r => r.jur));
+      const stats = [
+        [stages.length, 'stages, from intake to follow-up'],
+        [steps.length, 'operations steps, each with an owner'],
+        [used.length, `legal requirements mapped (${jurs.size} jurisdictions)`],
+        [(window.FEDERAL_MATRIX || []).length, 'federal requirements in the library']
+      ];
+      $('heroStats').innerHTML = stats.map(([n, t]) => `<div class="hero-stat"><b>${n}</b><span>${t}</span></div>`).join('');
+    }
+
+    /* =========================================================
+       RIBBON GRAPHIC — six concentric ribbons, stage 01 outermost.
        ========================================================= */
     const G = { cx:500, cy:236, rMax:216, gap:26, w:19, bend:16, x0:12, x1:988 };
-
     function ribbonGeometry(i){
-      const r   = G.rMax - i * G.gap;          // radius of the main arc
-      const rho = G.bend + i * G.gap;          // radius of the side bends
-      const px  = G.cx - G.rMax - G.bend;      // left bend center x
-      const qx  = G.cx + G.rMax + G.bend;      // right bend center x
-      const y   = G.cy + rho;                  // y of the straight in/out tails
-      const d = [
-        `M ${G.x0} ${y}`,
-        `H ${px}`,
-        `A ${rho} ${rho} 0 0 0 ${G.cx - r} ${G.cy}`,
-        `A ${r} ${r} 0 0 1 ${G.cx + r} ${G.cy}`,
-        `A ${rho} ${rho} 0 0 0 ${qx} ${y}`,
-        `H ${G.x1}`
-      ].join(' ');
+      const r = G.rMax - i * G.gap, rho = G.bend + i * G.gap;
+      const px = G.cx - G.rMax - G.bend, qx = G.cx + G.rMax + G.bend, y = G.cy + rho;
+      const d = `M ${G.x0} ${y} H ${px} A ${rho} ${rho} 0 0 0 ${G.cx - r} ${G.cy} A ${r} ${r} 0 0 1 ${G.cx + r} ${G.cy} A ${rho} ${rho} 0 0 0 ${qx} ${y} H ${G.x1}`;
       const tail = px - G.x0;
-      const total = tail * 2 + Math.PI * rho + Math.PI * r;
-      const arcMid = tail + Math.PI * rho / 2 + Math.PI * r / 2;
-      return { d, r, y, total, arcMid };
+      return { d, total: tail * 2 + Math.PI * rho + Math.PI * r, arcMid: tail + Math.PI * rho / 2 + Math.PI * r / 2 };
     }
 
-    function renderWorkflowButtons(){
-      const opts = [{ id:'all', label:'All cases', color:null }].concat(
-        cases.map(c => ({
-          id:c.id,
-          label:`${c.id} · ${c.status}`,
-          color: c.status === 'Closed' ? 'var(--good)' : (c.status === 'Review' ? '#6d28d9' : '#1d4ed8')
-        }))
-      );
-      $('wfCaseButtons').innerHTML = opts.map(o => `
-        <button class="${wfCase === o.id ? 'active' : ''}" aria-pressed="${wfCase === o.id}" ${o.id === 'all'
-            ? tip('All cases', 'Show the share of all modeled cases that have completed each stage.')
-            : (c => tip(`${c.id} · ${c.type}`, c.recommendation, `${c.risk} risk · ${c.days} days · ${caseStageLabel(c)}`))(cases.find(x => x.id === o.id))}
-          onclick="setWorkflowCase('${o.id}')">
-          ${o.color ? `<span class="dot" style="background:${o.color}"></span>` : ''}${o.label}
-        </button>`).join('');
+    function renderCasePicker(){
+      const opts = [{ id:'all', label:'All cases' }].concat(cases.map(c => ({ id:c.id, label:`${c.id} · ${c.status}`,
+        color: c.status === 'Closed' ? 'var(--good)' : c.status === 'Review' ? '#6d28d9' : '#1d4ed8' })));
+      $('casePicker').innerHTML = opts.map(o => `<button class="${wfCase === o.id ? 'active' : ''}" aria-pressed="${wfCase === o.id}"
+        onclick="followCase('${o.id}')">${o.color ? `<span class="dot" style="background:${o.color}"></span>` : ''}${o.label}</button>`).join('');
     }
 
-    function renderWorkflow(){
+    function renderRibbon(){
       const svg = $('wfSvg');
       const c = wfCase === 'all' ? null : cases.find(x => x.id === wfCase);
-      const NS = 'http://www.w3.org/2000/svg';
-
-      // Clear everything except <title>/<desc>
       [...svg.querySelectorAll(':scope > :not(title):not(desc)')].forEach(n => n.remove());
-
-      let markup = '';
-
-      // End labels (the "2019 → 2024" equivalents in the reference)
-      markup += `<text class="end-label" x="${G.x0}" y="${G.cy - 4}">REPORT RECEIVED</text>`;
-      markup += `<text class="end-label" x="${G.x1}" y="${G.cy - 4}" text-anchor="end">RESOLVED &amp; DOCUMENTED</text>`;
-
-      // Ribbons
+      let m = `<text class="end-label" x="${G.x0}" y="${G.cy - 4}">REPORT RECEIVED</text>
+               <text class="end-label" x="${G.x1}" y="${G.cy - 4}" text-anchor="end">RESOLVED &amp; DOCUMENTED</text>`;
       stages.forEach((s, i) => {
-        const g = ribbonGeometry(i);
-        const st = stageStats(i);
-        const state = c ? stageStateFor(c, i) : 'done';
-        const rightText = c
-          ? (state === 'done' ? `DONE · ${c.stageDays[i]}D` : state === 'current' ? `IN PROGRESS · ${c.stageDays[i]}D` : 'NOT STARTED')
-          : `${st.pct}% COMPLETE`;
-        markup += `
-          <g class="ribbon ${state}" data-stage="${i}" tabindex="-1" ${tip(`Stage ${pad(i + 1)} · ${s.name}`, s.desc,
-              c ? `${c.id}: ${state === 'done' ? `complete in ${c.stageDays[i]} days` : state === 'current' ? `in progress, ${c.stageDays[i]} days so far` : 'not started'}`
-                : `${st.completed} of ${cases.length} cases complete · ${st.inStage} in this stage now · avg ${st.avgDays} days`)}>
-            ${state === 'current' && c ? `<path class="wf-glow" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w + 12}"></path>` : ''}
-            <path id="rib${i}" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w}"></path>
-            <text dy="0.36em"><textPath href="#rib${i}" startOffset="10">${pad(i + 1)}  ${s.short}</textPath></text>
-            <text class="rib-desc" dy="0.36em"><textPath href="#rib${i}" startOffset="${g.arcMid}" text-anchor="middle">${s.ribbon.toUpperCase()}</textPath></text>
-            <text dy="0.36em"><textPath href="#rib${i}" startOffset="${g.total - 10}" text-anchor="end">${rightText}</textPath></text>
-          </g>`;
+        const g = ribbonGeometry(i), state = stageState(c, i);
+        const done = cases.filter(x => x.stage > i).length;
+        const n = steps.filter(st => st.stage === i).length;
+        const right = c ? (state === 'done' ? `DONE · ${c.stageDays[i]}D` : state === 'current' ? `IN PROGRESS · ${c.stageDays[i]}D` : 'NOT STARTED')
+                        : `${n} STEPS · ${Math.round(done / cases.length * 100)}% OF CASES DONE`;
+        m += `<g class="ribbon ${state}${selStage === i ? ' sel' : ''}" data-stage="${i}" onclick="selectStage(${i})"
+                ${tip(`Stage ${pad(i + 1)} · ${s.name}`, s.desc, `${n} steps. Click to see them below.`)}>
+          ${state === 'current' && c ? `<path class="wf-glow" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w + 12}"></path>` : ''}
+          <path id="rib${i}" d="${g.d}" stroke="${stageColor(i)}" stroke-width="${G.w}"></path>
+          <text dy="0.36em"><textPath href="#rib${i}" startOffset="10">${pad(i + 1)}  ${s.short}</textPath></text>
+          <text class="rib-desc" dy="0.36em"><textPath href="#rib${i}" startOffset="${g.arcMid}" text-anchor="middle">${s.ribbon.toUpperCase()}</textPath></text>
+          <text dy="0.36em"><textPath href="#rib${i}" startOffset="${g.total - 10}" text-anchor="end">${right}</textPath></text>
+        </g>`;
       });
-
-      // Hub text, centered under the arc (low enough to clear the inner ribbon's bends)
       const hy = G.cy + 80;
       if(c){
         const sub = c.stage >= stages.length ? 'All 6 stages complete' : `Stage ${c.stage + 1} of 6 · ${stages[c.stage].name}`;
-        markup += `
-          <text class="hub-big" x="${G.cx}" y="${hy}" text-anchor="middle">${c.id}</text>
-          <text class="hub-sub" x="${G.cx}" y="${hy + 26}" text-anchor="middle">${sub}</text>
-          <text class="hub-note" x="${G.cx}" y="${hy + 46}" text-anchor="middle">${c.type} · ${c.risk} risk · ${c.days} days</text>`;
+        m += `<text class="hub-big" x="${G.cx}" y="${hy}" text-anchor="middle">${c.id}</text>
+              <text class="hub-sub" x="${G.cx}" y="${hy + 26}" text-anchor="middle">${sub}</text>
+              <text class="hub-note" x="${G.cx}" y="${hy + 46}" text-anchor="middle">${c.type} · ${c.risk} risk · ${c.days} days</text>`;
       } else {
-        const resolved = cases.filter(x => x.stage >= stages.length).length;
-        markup += `
-          <text class="hub-big" x="${G.cx}" y="${hy}" text-anchor="middle">${cases.length} cases</text>
-          <text class="hub-sub" x="${G.cx}" y="${hy + 26}" text-anchor="middle">${resolved} resolved · ${cases.length - resolved} in progress</text>
-          <text class="hub-note" x="${G.cx}" y="${hy + 46}" text-anchor="middle">Share of cases past each stage</text>`;
+        m += `<text class="hub-big" x="${G.cx}" y="${hy}" text-anchor="middle">${steps.length} steps</text>
+              <text class="hub-sub" x="${G.cx}" y="${hy + 26}" text-anchor="middle">across 6 stages</text>
+              <text class="hub-note" x="${G.cx}" y="${hy + 46}" text-anchor="middle">Click a band to see its steps</text>`;
       }
-
-      // Parse and append as SVG nodes
-      const tmp = document.createElementNS(NS, 'g');
-      tmp.innerHTML = markup;
+      const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      tmp.innerHTML = m;
       while(tmp.firstChild) svg.appendChild(tmp.firstChild);
-
-      renderStageRow(c);
-      bindWorkflowHover();
-    }
-
-    function renderStageRow(c){
-      $('stageRow').innerHTML = stages.map((s, i) => {
-        const st = stageStats(i);
-        let value, barPct, note, state = 'done';
-        if(c){
-          state = stageStateFor(c, i);
-          if(state === 'done'){ value = `${c.stageDays[i]}<small> days</small>`; barPct = 100; note = 'Complete'; }
-          else if(state === 'current'){ value = `${c.stageDays[i]}<small> days so far</small>`; barPct = 50; note = 'In progress'; }
-          else { value = '—'; barPct = 0; note = 'Not started'; }
-        } else {
-          value = `${st.pct}%`;
-          barPct = st.pct;
-          note = `${st.completed} of ${cases.length} complete · avg ${st.avgDays}d`;
-        }
-        return `
-          <div class="stage-card ${state === 'pending' ? 'pending' : ''}" style="--c:${stageColor(i)}" data-stage="${i}" tabindex="0"
-               aria-label="Stage ${i + 1}: ${s.name}. ${note}.">
-            <span class="stage-num">${pad(i + 1)}</span>
-            <div class="stage-val">${value}</div>
-            <div class="small" style="font-size:12px;">${note}</div>
-            <div class="stage-bar"><i style="width:${barPct}%"></i></div>
-            <div class="stage-name">${s.name}</div>
-            <p>${s.desc}</p>
-            <div class="stage-meta"><strong><span class="term" tabindex="0" ${tip('Control', 'A routine practice that makes sure this stage is done the same way every time, and leaves a record.')}>Control</span></strong>${s.control}</div>
-          </div>`;
-      }).join('');
-    }
-
-    function highlightStage(i){
-      const wf = $('wf');
-      wf.classList.toggle('hovering', i !== null);
-      wf.querySelectorAll('[data-stage]').forEach(el => {
-        el.classList.toggle('hl', i !== null && el.dataset.stage === String(i));
+      svg.querySelectorAll('.ribbon').forEach(el => {
+        el.addEventListener('mouseenter', () => { $('wf').classList.add('hovering'); el.classList.add('hl'); });
+        el.addEventListener('mouseleave', () => { $('wf').classList.remove('hovering'); el.classList.remove('hl'); });
       });
-    }
-
-    function bindWorkflowHover(){
-      $('wf').querySelectorAll('[data-stage]').forEach(el => {
-        const i = Number(el.dataset.stage);
-        el.addEventListener('mouseenter', () => highlightStage(i));
-        el.addEventListener('mouseleave', () => highlightStage(null));
-        el.addEventListener('focus', () => highlightStage(i));
-        el.addEventListener('blur', () => highlightStage(null));
-      });
-    }
-
-    function setWorkflowCase(id){
-      wfCase = id;
-      renderWorkflowButtons();
-      renderWorkflow();
-      if(id !== 'all' && id !== selectedCaseId){
-        selectedCaseId = id;
-        renderCaseTable();
-      }
     }
 
     /* =========================================================
-       OTHER SECTIONS
+       STAGE TABS + DETAIL
        ========================================================= */
-    function renderStats() {
-      const avgDays = Math.round(cases.reduce((a, c) => a + c.days, 0) / cases.length);
-      const highRisk = cases.filter(c => c.risk === 'High').length;
-      const openCases = cases.filter(isActive).length;
-      const trainingAvg = Math.round(training.reduce((a, t) => a + t.val, 0) / training.length) + '%';
-
-      // Longest-running stage among active cases = current bottleneck
-      const activeTotals = stages.map((_, i) => cases.filter(isActive).reduce((a, c) => a + c.stageDays[i], 0));
-      const bottleneck = activeTotals.indexOf(Math.max(...activeTotals));
-
-      const cards = [
-        { l:'Avg Days', v:avgDays, n:'Average review duration across modeled cases',
-          t:`Mean of total days across all ${cases.length} cases (${cases.map(c => c.days).join(', ')}). Watch for cases well above this number.` },
-        { l:'High Risk Cases', v:highRisk, n:'Cases requiring elevated response or monitoring',
-          t:`Cases rated High: ${cases.filter(c => c.risk === 'High').map(c => c.id).join(', ')}. These get reviewed first.` },
-        { l:'Open / Review', v:openCases, n:'Cases still requiring active attention',
-          t:`Cases not yet closed: ${cases.filter(isActive).map(c => `${c.id} (${caseStageLabel(c)})`).join(', ')}.` },
-        { l:'Slowest Stage', v:stages[bottleneck].name, n:`Most days logged by active cases (${activeTotals[bottleneck]} days)`,
-          t:'Adds up the days that open cases have spent in each stage. The stage with the most days is where work is piling up, which makes it the first place to look for added staff or checkpoints.' },
-        { l:'Training Avg', v:trainingAvg, n:'Average synthetic completion across groups',
-          t:`Simple average of ${training.map(t => `${t.label} ${t.val}%`).join(', ')}.` }
-      ];
-
-      $('stats').innerHTML = cards.map(c => `
-        <div class="card" tabindex="0" ${tip(c.l, c.t)}>
-          <div class="label">${c.l}</div>
-          <div class="value">${c.v}</div>
-          <div class="small">${c.n}</div>
-        </div>
-      `).join('');
-    }
-
-    function renderRoleButtons(){
-      $('roleButtons').innerHTML = Object.entries(stakeholderViews).map(([key, v]) => `
-        <button class="role-btn ${key === selectedStakeholder ? 'active' : ''}" id="role-${key}-btn"
-          aria-pressed="${key === selectedStakeholder}" onclick="selectStakeholder('${key}')">
-          ${v.title}
-          <span>${v.focus}</span>
-        </button>`).join('');
-    }
-
-    function renderStakeholderPanel(){
-      const view = stakeholderViews[selectedStakeholder];
-      const used = new Set();
-      $('stakeholderPanel').innerHTML = `
-        <div class="analysis-id">Stakeholder View</div>
-        <h3>${view.title}</h3>
-        <div class="small">${annotate(view.summary, used)}</div>
-
-        <div class="metric-pills">
-          ${view.metrics.map(m => `<div class="metric-pill">${m}</div>`).join('')}
-        </div>
-
-        <div class="mini-title">Workflow stages watched most closely</div>
-        <div class="flow-chips" style="margin-top:4px;">
-          ${view.stages.map(stageChip).join('')}
-        </div>
-
-        <div class="focus-grid">
-          <div class="mini-card">
-            <div class="mini-title">What this stakeholder would likely focus on</div>
-            <ul class="steps-list">
-              ${view.priorities.map(item => `<li>${annotate(item, used)}</li>`).join('')}
-            </ul>
-          </div>
-          <div class="mini-card">
-            <div class="mini-title">Where to look in this demo</div>
-            <ul class="steps-list">
-              ${view.sections.map(([anchor, text]) => `<li><a href="#${anchor}">${text}</a></li>`).join('')}
-            </ul>
-          </div>
-        </div>
-
-        <div class="recommendation-box">
-          <strong>Why this view matters:</strong>
-          <div class="small" style="margin-top:6px; color:var(--text);">
-            ${annotate(view.whyItMatters, used)}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderCaseTable() {
-      const data = getFilteredCases();
-
-      if (!data.find(c => c.id === selectedCaseId)) {
-        selectedCaseId = data.length ? data[0].id : null;
-      }
-
-      $('caseTable').innerHTML = data.map(c => {
-        const si = Math.min(c.stage, stages.length - 1);
-        const stageCell = c.stage >= stages.length
-          ? `<span class="badge status-closed">Complete</span>`
-          : stageChip(si);
-        return `
-        <tr class="${c.id === selectedCaseId ? 'selected' : ''}">
-          <td>
-            <button class="case-link" onclick="selectCase('${c.id}')" aria-label="View analysis for case ${c.id}">${c.id}</button>
-            <div class="small" style="font-size:12px; line-height:1.3;">${c.type}</div>
-          </td>
-          <td><span class="badge ${statusBadgeClass(c.status)}" tabindex="0" ${tip(c.status, statusNotes[c.status])}>${c.status}</span></td>
-          <td><span class="badge ${riskBadgeClass(c.risk)}" tabindex="0" ${tip(c.risk + ' risk', riskNotes[c.risk])}>${c.risk}</span></td>
-          <td>${c.days}</td>
-          <td>${stageCell}</td>
-          <td>${annotate(c.recommendation)}</td>
-        </tr>`;
+    function renderStageTabs(){
+      const c = wfCase === 'all' ? null : cases.find(x => x.id === wfCase);
+      $('stageTabs').innerHTML = stages.map((s, i) => {
+        const n = steps.filter(st => st.stage === i).length;
+        const state = stageState(c, i);
+        return `<button class="stage-tab ${selStage === i ? 'active' : ''} ${state === 'pending' ? 'pending' : ''}" style="--c:${stageColor(i)}"
+          role="tab" aria-selected="${selStage === i}" onclick="selectStage(${i})">
+          <span class="n">${pad(i + 1)}${c ? (state === 'done' ? ' · done' : state === 'current' ? ' · now' : '') : ''}</span>
+          <span class="t">${s.name}</span><span class="s">${n} steps</span></button>`;
       }).join('');
-
-      renderAnalysisPanel();
     }
 
-    function renderTraining() {
-      $('trainingBars').innerHTML = training.map(t => `
-        <div tabindex="0" ${tip(`${t.label} training`, `${t.val}% of ${t.label.toLowerCase()} completed required annual training (synthetic).`, `${100 - t.val}% still outstanding.`)}>
-          <div class="small">${t.label} (${t.val}%)</div>
-          <div class="bar" role="progressbar" aria-label="${t.label} training completion" aria-valuenow="${t.val}" aria-valuemin="0" aria-valuemax="100">
-            <div class="fill" style="width:${t.val}%"></div>
-          </div>
+    function renderStageDetail(){
+      const s = stages[selStage];
+      const c = wfCase === 'all' ? null : cases.find(x => x.id === wfCase);
+      const state = stageState(c, selStage);
+      const status = c ? (state === 'done' ? `${c.id}: finished in ${c.stageDays[selStage]} days`
+                       : state === 'current' ? `${c.id}: in progress, ${c.stageDays[selStage]} days so far` : `${c.id}: not started`) : '';
+      const list = steps.map((st, i) => ({ ...st, i })).filter(st => st.stage === selStage);
+      $('stageDetail').style.setProperty('--c', stageColor(selStage));
+      $('stageDetail').innerHTML = `
+        <div class="stage-head">
+          <h3>Stage ${pad(selStage + 1)} · ${s.name}: ${s.verb}</h3>
+          ${status ? `<span class="stage-status">${status}</span>` : ''}
         </div>
-      `).join('');
+        <div class="muted">${s.desc}</div>
+        <ol class="steps">
+          ${list.map((st, k) => {
+            const cls = c ? (state === 'done' ? 'done' : state === 'pending' ? 'todo' : '') : '';
+            const icon = c && state === 'done' ? '✓' : k + 1;
+            return `<li class="step ${cls}" id="step-${st.i}">
+              <span class="step-icon" aria-hidden="true">${icon}</span>
+              <div>
+                <div class="step-text">${esc(st.text)}</div>
+                <div class="step-meta">Owner: <b>${esc(st.owner)}</b> · When: <b>${esc(st.when)}</b></div>
+                <div class="step-rules">${st.rules.map(ruleBadge).join('')}</div>
+                ${st.factors ? `<div class="factor-strip"><span class="muted">The six factors, weighed together (no single one decides):</span>
+                  <ol>${factors.map(f => `<li>${f}</li>`).join('')}</ol></div>` : ''}
+              </div>
+            </li>`;
+          }).join('')}
+        </ol>`;
     }
 
-    function renderLogic(){
-      $('factorGrid').innerHTML = decisionFactors.map((f, i) => `
-        <div class="mini-card" tabindex="0" ${tip(`Key question · ${f.name}`, factorQuestions[i])}>
-          <div class="mini-title">Factor ${i + 1}</div>
-          <strong>${f.name}</strong>
-          <div class="small">${f.text}</div>
-        </div>`).join('');
-
-      $('flowChips').innerHTML = stages.map((_, i) =>
-        stageChip(i) + (i < stages.length - 1 ? '<span class="arrow" aria-hidden="true">→</span>' : '')
-      ).join('');
+    function selectStage(i){
+      selStage = i;
+      renderRibbon();
+      renderStageTabs();
+      renderStageDetail();
     }
 
-    function renderMatrix() {
-      $('matrix').innerHTML = matrix.map(m => `
-        <tr>
-          <td><strong>${m.req}</strong></td>
-          <td>${m.ctrl}</td>
-          <td>${m.ev}</td>
-          <td>${stageChip(m.stage)}</td>
-          <td><span class="badge ${m.risk.toLowerCase()}" tabindex="0" ${tip(m.risk + ' risk', `If this control failed: ${m.risk === 'High' ? 'serious legal, safety, or reputational exposure.' : 'gaps that weaken consistency and need correction.'}`)}>${m.risk}</span></td>
-        </tr>
-      `).join('');
-    }
-
-    function renderAnalysisPanel(){
-      const current = cases.find(c => c.id === selectedCaseId);
-
-      if(!current){
-        $('analysisPanel').innerHTML = `<div class="small">No case available for the current filter.</div>`;
-        return;
+    function followCase(id){
+      wfCase = id;
+      if(id !== 'all'){
+        const c = cases.find(x => x.id === id);
+        selStage = Math.min(c.stage, stages.length - 1);
+        selCase = id;
+        renderCases();
       }
-
-      const used = new Set();
-      const position = current.stage >= stages.length
-        ? '<span class="badge status-closed">All 6 stages complete</span>'
-        : `${stageChip(current.stage)} <span class="small">Stage ${current.stage + 1} of 6</span>`;
-
-      $('analysisPanel').innerHTML = `
-        <div class="analysis-id">${current.id} • ${current.type}</div>
-        <h3>${current.recommendation}</h3>
-        <div class="small">${annotate(current.summary, used)}</div>
-
-        <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="mini-title" style="margin:0;">Workflow position</span> ${position}
-          <button class="secondary-btn" onclick="setWorkflowCase('${current.id}'); location.hash='workflow';">Show on workflow</button>
-        </div>
-
-        <div class="analysis-grid">
-          <div class="mini-card">
-            <div class="mini-title">Modeled Case Facts</div>
-            <ul class="steps-list">
-              ${current.facts.map(item => `<li>${annotate(item, used)}</li>`).join('')}
-            </ul>
-          </div>
-
-          <div class="mini-card">
-            <div class="mini-title">Evaluation Factors</div>
-            <ul class="factor-list">
-              <li><strong>Severity:</strong> ${current.factors.severity}</li>
-              <li><strong>Pattern:</strong> ${current.factors.pattern}</li>
-              <li><strong>Evidence:</strong> ${current.factors.evidence}</li>
-              <li><strong>Policy Alignment:</strong> ${current.factors.policy}</li>
-              <li><strong>Community Risk:</strong> ${current.factors.communityRisk}</li>
-              <li><strong>Operational Response:</strong> ${current.factors.operational}</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="mini-card">
-          <div class="mini-title">Reasoning Behind Determination</div>
-          <ul class="steps-list">
-            ${current.analysis.map(item => `<li>${annotate(item, used)}</li>`).join('')}
-          </ul>
-        </div>
-
-        <div class="recommendation-box">
-          <strong>Determination:</strong>
-          <div class="small" style="margin-top:6px; color:var(--text);">
-            ${annotate(current.determination, used)}
-          </div>
-        </div>
-      `;
+      renderCasePicker();
+      renderRibbon();
+      renderStageTabs();
+      renderStageDetail();
     }
 
-    function setFilter(filter, buttonId){
-      currentFilter = filter;
-      document.querySelectorAll('.controls button').forEach(b => {
-        const on = b.id === buttonId;
-        b.classList.toggle('active', on);
-        b.setAttribute('aria-pressed', on);
-      });
-      renderCaseTable();
+    /* =========================================================
+       CASES
+       ========================================================= */
+    const riskNotes = {
+      High:'Needs elevated response or monitoring. Reviewed first.',
+      Medium:'Needs a corrective response but no restrictive measures.',
+      Low:'Limited impact and no ongoing risk. Resolved with coaching or documentation.'
+    };
+    const statusNotes = {
+      Open:'Active. Evidence gathering or evaluation is underway.',
+      Review:'Findings are being drafted or checked.',
+      Closed:'All six stages complete, with follow-up documented.'
+    };
+
+    function setFilter(f){
+      caseFilter = f;
+      ['all','high','open'].forEach(k => { const b = $('f-' + k); b.classList.toggle('active', k === f); b.setAttribute('aria-pressed', k === f); });
+      renderCases();
+    }
+
+    function renderCases(){
+      const data = cases.filter(c => caseFilter === 'high' ? c.risk === 'High' : caseFilter === 'open' ? isActive(c) : true);
+      if(!data.find(c => c.id === selCase)) selCase = data.length ? data[0].id : null;
+      $('caseTable').innerHTML = data.map(c => `
+        <tr class="${c.id === selCase ? 'selected' : ''}">
+          <td><button class="case-link" onclick="selectCase('${c.id}')" aria-label="Open case ${c.id}">${c.id}</button>
+              <div class="small" style="font-size:12px;">${c.type}</div></td>
+          <td><span class="badge status-${c.status.toLowerCase()}" tabindex="0" ${tip(c.status, statusNotes[c.status])}>${c.status}</span></td>
+          <td><span class="badge ${c.risk.toLowerCase()}" tabindex="0" ${tip(c.risk + ' risk', riskNotes[c.risk])}>${c.risk}</span></td>
+          <td>${c.days}</td>
+          <td>${c.stage >= stages.length ? '<span class="badge status-closed">Complete</span>' : stageChip(c.stage)}</td>
+          <td>${c.recommendation}</td>
+        </tr>`).join('');
+      renderAnalysis();
+    }
+
+    function renderAnalysis(){
+      const c = cases.find(x => x.id === selCase);
+      if(!c){ $('analysisPanel').innerHTML = '<div class="muted">No case matches this filter.</div>'; return; }
+      const doneSteps = steps.filter(s => s.stage < c.stage).length;
+      const next = c.stage < stages.length ? steps.find(s => s.stage === c.stage) : null;
+      $('analysisPanel').innerHTML = `
+        <div class="small" style="font-weight:800; color:var(--accent); letter-spacing:.05em;">${c.id} · ${c.type.toUpperCase()}</div>
+        <h3>${c.recommendation}</h3>
+        <div class="muted">${c.summary}</div>
+        <div class="progress" aria-hidden="true">
+          ${stages.map((_, i) => `<i style="--c:${stageColor(i)}" class="${c.stage > i ? '' : 'todo'}"></i>`).join('')}
+        </div>
+        <div class="small">${doneSteps} of ${steps.length} steps done${next ? ` · Now: <strong>${stages[c.stage].name}</strong>` : ' · Closed'}
+          · <a href="#workflow" onclick="followCase('${c.id}')">Show on the workflow</a></div>
+        <div class="mini">
+          <div class="mini-title">Facts</div>
+          <ul>${c.facts.map(f => `<li>${f}</li>`).join('')}</ul>
+        </div>
+        <div class="mini">
+          <div class="mini-title">The six factors</div>
+          <ul>${factors.map((f, i) => `<li><strong>${f}:</strong> ${c.factors[i]}</li>`).join('')}</ul>
+        </div>
+        <div class="determination"><strong>Determination:</strong> ${c.determination}</div>`;
     }
 
     function selectCase(id){
-      selectedCaseId = id;
-      renderCaseTable();
-      // Keep the workflow graphic in sync with the analysis panel
-      wfCase = id;
-      renderWorkflowButtons();
-      renderWorkflow();
+      selCase = id;
+      renderCases();
     }
-
-    function selectStakeholder(key){
-      selectedStakeholder = key;
-      renderRoleButtons();
-      renderStakeholderPanel();
-    }
-
-    window.selectCase = selectCase;
-    window.selectStakeholder = selectStakeholder;
-    window.setWorkflowCase = setWorkflowCase;
 
     /* =========================================================
-       HOVER INFO NOTES — one shared pop-up for every [data-tip].
-       Opens on hover, keyboard focus, or tap; Esc closes.
-       Inside the SVG graphic it follows the pointer.
+       RULE LIBRARY
        ========================================================= */
-    const tipEl = document.createElement('div');
-    tipEl.className = 'tip-pop';
-    tipEl.id = 'tipPop';
-    tipEl.setAttribute('role', 'tooltip');
-    document.body.appendChild(tipEl);
-    let tipTarget = null;
+    const MATRIX = window.FEDERAL_MATRIX || [];
+    const MONTHS = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
 
-    function placeTip(el, x, y){
-      const r = x != null ? { left:x, right:x, top:y - 6, bottom:y + 14, width:0 } : el.getBoundingClientRect();
-      const t = tipEl.getBoundingClientRect();
-      const m = 10, navH = 56;
-      let left = r.left + r.width / 2 - t.width / 2;
-      left = Math.max(m, Math.min(left, window.innerWidth - t.width - m));
-      let top = r.top - t.height - 10;
-      if(top < navH + m) top = r.bottom + 10;
-      tipEl.style.left = left + 'px';
-      tipEl.style.top = top + 'px';
+    function setLibTab(t){
+      libTab = t;
+      libLimit = 25;
+      ['used','matrix'].forEach(k => { const b = $('tab-' + k); b.classList.toggle('active', k === t); b.setAttribute('aria-selected', k === t); });
+      renderLibrary();
     }
 
+    function renderLibControls(){
+      if(libTab === 'used'){
+        $('libControls').innerHTML = ['all','fed','nys','nyc','prac'].map(j =>
+          `<button class="${libJur === j ? 'active' : ''}" aria-pressed="${libJur === j}" onclick="libJur='${j}'; renderLibrary();">
+            ${j === 'all' ? 'All' : JUR_NAME[j]}</button>`).join('');
+      } else {
+        const topics = [...new Set(MATRIX.flatMap(r => r.topics))].sort();
+        $('libControls').innerHTML = `
+          <input id="libSearch" type="search" placeholder="Search requirements, citations, or summaries" value="${esc(libQuery)}" aria-label="Search the federal matrix" />
+          <select id="libTopic" aria-label="Topic"><option value="">All topics</option>${topics.map(t => `<option ${t === libTopic ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+          <select id="libDeadline" aria-label="Deadline">
+            <option value="">Any deadline</option>
+            ${MONTHS.slice(1).map((m, i) => `<option value="${i + 1}" ${String(i + 1) === libDeadline ? 'selected' : ''}>Due in ${m}</option>`).join('')}
+            <option value="13" ${libDeadline === '13' ? 'selected' : ''}>Multiple deadlines</option>
+            <option value="0" ${libDeadline === '0' ? 'selected' : ''}>No fixed deadline</option>
+          </select>`;
+        $('libSearch').addEventListener('input', e => { libQuery = e.target.value; libLimit = 25; renderLibBody(); });
+        $('libTopic').addEventListener('change', e => { libTopic = e.target.value; libLimit = 25; renderLibBody(); });
+        $('libDeadline').addEventListener('change', e => { libDeadline = e.target.value; libLimit = 25; renderLibBody(); });
+      }
+    }
+
+    function renderLibrary(){
+      const nUsed = Object.keys(RULES).length;
+      $('tab-used').textContent = `Rules used in this workflow (${nUsed})`;
+      $('tab-matrix').textContent = `Federal compliance matrix (${MATRIX.length})`;
+      renderLibControls();
+      renderLibBody();
+    }
+
+    function renderLibBody(){
+      if(libTab === 'used'){
+        const rows = Object.entries(RULES).filter(([, r]) => libJur === 'all' || r.jur === libJur);
+        $('libCount').textContent = `${rows.length} rules`;
+        $('libHead').innerHTML = `<tr><th>Jurisdiction</th><th>Requirement</th><th>Deadline</th><th>Used in</th></tr>`;
+        $('libBody').innerHTML = rows.map(([id, r]) => `
+          <tr id="rule-${id}" class="lib-row">
+            <td><span class="jur ${r.jur}">${JUR_LABEL[r.jur]}</span></td>
+            <td><div class="lib-name">${esc(r.name)}</div>
+                <div class="lib-cite">${r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.cite)} ↗</a>` : esc(r.cite)}
+                  ${r.matrix ? ` · <a href="#library" onclick="showMatrixItem(${r.matrix}); return false;">Matrix entry</a>` : ''}</div>
+                <div style="margin-top:4px;">${esc(r.req)}</div></td>
+            <td>${esc(r.deadline)}</td>
+            <td><div class="used-in">${[...new Set((ruleUse[id] || []).map(i => steps[i].stage))].map(si =>
+                  `<a href="#workflow" onclick="selectStage(${si});" style="text-decoration:none;">${stageChip(si)}</a>`).join('')}</div></td>
+          </tr>`).join('');
+        $('libMore').innerHTML = '';
+        return;
+      }
+      const q = libQuery.trim().toLowerCase();
+      const rows = MATRIX.filter(r =>
+        (!libTopic || r.topics.includes(libTopic)) &&
+        (libDeadline === '' || String(r.month) === libDeadline) &&
+        (!q || [r.name, ...r.statutes, ...r.regs, ...r.summary, ...r.topics, String(r.id)].join(' ').toLowerCase().includes(q)));
+      const shown = rows.slice(0, libLimit);
+      $('libCount').textContent = `Showing ${shown.length} of ${rows.length} requirements. Click a row for the summary.`;
+      $('libHead').innerHTML = `<tr><th>Requirement</th><th>Topic</th><th>Deadline</th></tr>`;
+      $('libBody').innerHTML = shown.map(r => {
+        const open = openRows.has(r.id);
+        const cites = [...r.statutes, ...r.regs].join(' · ');
+        return `
+          <tr class="lib-row ${open ? 'open' : ''}" id="m-${r.id}" onclick="toggleRow(${r.id})" tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRow(${r.id});}" aria-expanded="${open}">
+            <td><span class="caret">▸</span> <span class="lib-name">${esc(r.name)}</span>
+                ${cites ? `<div class="lib-cite" style="margin-left:16px;">${esc(cites)}</div>` : ''}</td>
+            <td class="small">${esc(r.topics.join(', '))}</td>
+            <td class="small">${esc(r.deadline)}</td>
+          </tr>
+          ${open ? `<tr class="lib-detail"><td colspan="3">
+              <div class="mini-title">Summary</div>
+              <ul>${r.summary.map(s => `<li>${esc(s)}</li>`).join('') || '<li>No summary in the matrix.</li>'}</ul>
+              ${r.reporting.length ? `<div class="mini-title">Reporting and deadlines</div><ul>${r.reporting.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+              <div class="small">Matrix item ${r.id}</div>
+            </td></tr>` : ''}`;
+      }).join('');
+      $('libMore').innerHTML = rows.length > libLimit
+        ? `<button class="show-more" onclick="libLimit += 25; renderLibBody();">Show 25 more</button>` : '';
+    }
+
+    function toggleRow(id){
+      openRows.has(id) ? openRows.delete(id) : openRows.add(id);
+      renderLibBody();
+      const el = $('m-' + id);
+      if(el) el.focus({ preventScroll:true });
+    }
+
+    function flash(el){
+      if(!el) return;
+      el.scrollIntoView({ block:'center' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1400);
+    }
+
+    // From a rule badge: jump to that rule in the "used" tab
+    function openRule(id){
+      hideTip();
+      libTab = 'used'; libJur = 'all';
+      ['used','matrix'].forEach(k => { $('tab-' + k).classList.toggle('active', k === 'used'); $('tab-' + k).setAttribute('aria-selected', k === 'used'); });
+      renderLibrary();
+      flash($('rule-' + id));
+    }
+
+    // From a rule row: jump to its federal matrix entry, opened
+    function showMatrixItem(mid){
+      libTab = 'matrix'; libQuery = String(mid); libTopic = ''; libDeadline = ''; libLimit = 25;
+      openRows.add(mid);
+      ['used','matrix'].forEach(k => { $('tab-' + k).classList.toggle('active', k === 'matrix'); $('tab-' + k).setAttribute('aria-selected', k === 'matrix'); });
+      renderLibrary();
+      flash($('m-' + mid));
+    }
+
+    /* =========================================================
+       HOVER NOTES — one shared pop-up for every [data-tip].
+       ========================================================= */
+    const tipEl = document.createElement('div');
+    tipEl.className = 'tip-pop'; tipEl.id = 'tipPop'; tipEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(tipEl);
+    let tipTarget = null;
+    const inSvg = el => !!(el && el.closest('svg'));
+
+    function placeTip(el, x, y){
+      const r = x != null ? { left:x, top:y - 6, bottom:y + 14, width:0 } : el.getBoundingClientRect();
+      const t = tipEl.getBoundingClientRect(), m = 10, navH = 56;
+      let left = Math.max(m, Math.min(r.left + r.width / 2 - t.width / 2, innerWidth - t.width - m));
+      let top = r.top - t.height - 10;
+      if(top < navH + m) top = r.bottom + 10;
+      tipEl.style.left = left + 'px'; tipEl.style.top = top + 'px';
+    }
     function showTip(el, x, y){
       tipEl.replaceChildren();
-      if(el.dataset.tipTitle){
-        const h = document.createElement('strong');
-        h.textContent = el.dataset.tipTitle;
-        tipEl.appendChild(h);
-      }
-      const b = document.createElement('div');
-      b.textContent = el.dataset.tip;
-      tipEl.appendChild(b);
-      if(el.dataset.tipExtra){
-        const e = document.createElement('div');
-        e.className = 'tip-extra';
-        e.textContent = el.dataset.tipExtra;
-        tipEl.appendChild(e);
-      }
+      if(el.dataset.tipTitle){ const h = document.createElement('strong'); h.textContent = el.dataset.tipTitle; tipEl.appendChild(h); }
+      const b = document.createElement('div'); b.textContent = el.dataset.tip; tipEl.appendChild(b);
+      if(el.dataset.tipExtra){ const e = document.createElement('div'); e.className = 'tip-extra'; e.textContent = el.dataset.tipExtra; tipEl.appendChild(e); }
       if(tipTarget && tipTarget !== el) tipTarget.removeAttribute('aria-describedby');
-      tipTarget = el;
-      el.setAttribute('aria-describedby', 'tipPop');
+      tipTarget = el; el.setAttribute('aria-describedby', 'tipPop');
       tipEl.classList.add('show');
       placeTip(el, x, y);
     }
-
     function hideTip(){
       if(tipTarget) tipTarget.removeAttribute('aria-describedby');
-      tipTarget = null;
-      tipEl.classList.remove('show');
+      tipTarget = null; tipEl.classList.remove('show');
     }
-
-    const inSvg = el => !!(el && el.closest('svg'));
-
     document.addEventListener('mouseover', e => {
       const el = e.target.closest('[data-tip]');
       if(tipTarget && !tipTarget.isConnected) hideTip();
       if(el && el !== tipTarget) showTip(el, inSvg(el) ? e.clientX : null, inSvg(el) ? e.clientY : null);
       else if(!el && tipTarget) hideTip();
     });
-    document.addEventListener('mousemove', e => {
-      if(tipTarget && inSvg(tipTarget)) placeTip(tipTarget, e.clientX, e.clientY);
-    });
-    document.addEventListener('focusin', e => {
-      const el = e.target.closest('[data-tip]');
-      if(el) showTip(el); else hideTip();
-    });
+    document.addEventListener('mousemove', e => { if(tipTarget && inSvg(tipTarget)) placeTip(tipTarget, e.clientX, e.clientY); });
+    document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); el ? showTip(el) : hideTip(); });
     document.addEventListener('keydown', e => { if(e.key === 'Escape') hideTip(); });
-    window.addEventListener('scroll', () => {
-      if(tipTarget && !inSvg(tipTarget)) placeTip(tipTarget); else hideTip();
-    }, { passive:true });
-    window.addEventListener('resize', hideTip);
-    // Sections re-render on click; drop a note whose element was replaced
     document.addEventListener('click', () => { if(tipTarget && !tipTarget.isConnected) hideTip(); });
+    addEventListener('scroll', () => { if(tipTarget && !inSvg(tipTarget)) placeTip(tipTarget); else hideTip(); }, { passive:true });
+    addEventListener('resize', hideTip);
 
     /* =========================================================
-       GUIDED TOUR — spotlights each part of the page in turn.
-       The page stays clickable during the tour, so visitors can try things.
+       GUIDED TOUR
        ========================================================= */
     const tourSteps = [
-      { sel:'#wfSvg', title:'The big picture',
-        text:'Every compliance case moves through the same six steps, left to right: from the report coming in to the case being closed. Each colored band is one step.',
-        enter(){ setWorkflowCase('all'); } },
-      { sel:'.wf-controls', title:'Follow one case',
-        text:'These buttons let you follow a single case. We picked C3 for you. Bright bands are steps it has finished, the glowing band is where it is now, and faded bands have not started.',
-        enter(){ setWorkflowCase('C3'); } },
-      { sel:'#stageRow', title:'Read the step cards',
-        text:'Each card explains one step in plain terms, how many days C3 spent there, and its "control": the routine check that keeps the step consistent and leaves a record.' },
-      { sel:'#stats', title:'Quick health check',
-        text:'Headline numbers across all cases: how long cases take, how many are high-risk, and which step is slowest right now. Hover any number to see how it is calculated.' },
-      { sel:'#stakeholders .stakeholder-layout', title:'See it through a leader\'s eyes',
-        text:'Click a role on the left. The panel shows what that leader cares about and which parts of this page matter most to them.' },
-      { sel:'#cases', title:'Why each decision was made',
-        text:'Click a case ID such as C1 to read the facts, the six factors that were weighed, and the reasoning behind the recommendation.',
-        enter(){ selectCase('C1'); } },
-      { sel:'#analysisPanel .term', title:'Unfamiliar word?',
-        text:'Dotted-underlined words, badges, and the ⓘ icons show a short definition when you hover or tap them, like the one open now. That is the whole tour. Explore freely!',
-        enter(el){ setTimeout(() => showTip(el), 50); } }
+      { sel:'#wfSvg', title:'Six stages, left to right',
+        text:'Every report moves through the same six stages, from the report coming in to the case being closed. Each colored band is one stage.',
+        enter(){ followCase('all'); selectStage(0); } },
+      { sel:'#stageDetail', title:'Each stage is a checklist',
+        text:'Pick a stage to see what the team does, who owns it, and when it is due. The colored badges show which rule each step satisfies: federal, New York State, New York City, or good practice.' },
+      { sel:'#stageDetail .rule.nys', title:'Hover a badge for the rule',
+        text:'Hover (or tap) a badge to read the requirement in plain language. Click it to open the full entry in the rule library, with a link to the law itself.',
+        enter(el){ setTimeout(() => showTip(el), 60); } },
+      { sel:'#cases', title:'Follow a real-looking case',
+        text:'Pick a case ID to see its facts, how the six factors were weighed, and how many steps it has finished.',
+        enter(){ selectCase('C3'); } },
+      { sel:'#library', title:'The rule library',
+        text:'Every rule the workflow uses, filterable by jurisdiction, plus a searchable matrix of 294 federal requirements across operations. That is the tour.' }
     ];
     let tourIdx = 0;
-
     function placeSpot(){
-      const step = tourSteps[tourIdx];
-      const el = document.querySelector(step.sel);
-      if(!el) return;
-      const r = el.getBoundingClientRect(), padPx = 8;
-      const spot = $('tourSpot');
-      spot.style.top = (r.top - padPx) + 'px';
-      spot.style.left = (r.left - padPx) + 'px';
-      spot.style.width = (r.width + padPx * 2) + 'px';
-      spot.style.height = (r.height + padPx * 2) + 'px';
+      const el = document.querySelector(tourSteps[tourIdx].sel); if(!el) return;
+      const r = el.getBoundingClientRect(), p = 8, s = $('tourSpot');
+      s.style.top = (r.top - p) + 'px'; s.style.left = (r.left - p) + 'px';
+      s.style.width = (r.width + p * 2) + 'px'; s.style.height = (r.height + p * 2) + 'px';
     }
-
     function showTourStep(){
-      const step = tourSteps[tourIdx];
-      if(step.enter) step.enter(document.querySelector(step.sel));
-      const el = document.querySelector(step.sel);
-      if(!step.sel.includes('.term')) hideTip();
-      // Scroll the target near the top, leaving room for the sticky nav
-      const top = el.getBoundingClientRect().top + window.scrollY - 76;
-      window.scrollTo({ top: Math.max(0, top), behavior:'instant' });
+      const st = tourSteps[tourIdx];
+      hideTip();
+      if(st.enter && !st.sel.includes('.rule')) st.enter();
+      const el = document.querySelector(st.sel);
+      scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 76), behavior:'instant' });
       $('tourStep').textContent = `Step ${tourIdx + 1} of ${tourSteps.length}`;
-      $('tourTitle').textContent = step.title;
-      $('tourText').textContent = step.text;
+      $('tourTitle').textContent = st.title;
+      $('tourText').textContent = st.text;
       $('tourDots').innerHTML = tourSteps.map((_, k) => `<i class="${k === tourIdx ? 'on' : ''}"></i>`).join('');
-      $('tourBack').disabled = tourIdx === 0;
       $('tourBack').style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
       $('tourNext').textContent = tourIdx === tourSteps.length - 1 ? 'Finish' : 'Next';
       placeSpot();
-      if(step.sel.includes('.term')) setTimeout(() => showTip(el), 60);
+      if(st.sel.includes('.rule')) st.enter(el);
       $('tourNext').focus({ preventScroll:true });
     }
-
-    function startTour(){
-      dismissNudge();
-      tourIdx = 0;
-      $('tour').hidden = false;
-      showTourStep();
-    }
-    function endTour(){
-      $('tour').hidden = true;
-      hideTip();
-    }
-    function tourGo(delta){
-      const next = tourIdx + delta;
-      if(next >= tourSteps.length) return endTour();
-      tourIdx = Math.max(0, next);
-      showTourStep();
-    }
-    function dismissNudge(){
-      $('nudge').hidden = true;
-      try { localStorage.setItem('cowm-tour-seen', '1'); } catch(e) {}
-    }
-
-    window.addEventListener('scroll', () => { if(!$('tour').hidden) placeSpot(); }, { passive:true });
-    window.addEventListener('resize', () => { if(!$('tour').hidden) placeSpot(); });
+    function startTour(){ tourIdx = 0; $('tour').hidden = false; showTourStep(); }
+    function endTour(){ $('tour').hidden = true; hideTip(); }
+    function tourGo(d){ const n = tourIdx + d; if(n >= tourSteps.length) return endTour(); tourIdx = Math.max(0, n); showTourStep(); }
+    addEventListener('scroll', () => { if(!$('tour').hidden) placeSpot(); }, { passive:true });
+    addEventListener('resize', () => { if(!$('tour').hidden) placeSpot(); });
     document.addEventListener('keydown', e => {
       if($('tour').hidden) return;
       if(e.key === 'Escape') endTour();
       if(e.key === 'ArrowRight') tourGo(1);
       if(e.key === 'ArrowLeft') tourGo(-1);
     });
-    window.startTour = startTour;
-    window.endTour = endTour;
-    window.tourGo = tourGo;
-    window.dismissNudge = dismissNudge;
 
-    // First visit: offer the tour after a moment
-    let tourSeen = false;
-    try { tourSeen = localStorage.getItem('cowm-tour-seen') === '1'; } catch(e) {}
-    if(!tourSeen) setTimeout(() => { if($('tour').hidden) $('nudge').hidden = false; }, 1500);
+    Object.assign(window, { selectStage, followCase, selectCase, setFilter, setLibTab, openRule, showMatrixItem, toggleRow, startTour, endTour, tourGo, renderLibrary, renderLibBody });
 
-    $('allBtn').onclick = () => setFilter('all', 'allBtn');
-    $('highBtn').onclick = () => setFilter('high', 'highBtn');
-    $('openBtn').onclick = () => setFilter('open', 'openBtn');
-
-    renderWorkflowButtons();
-    renderWorkflow();
-    renderStats();
-    renderRoleButtons();
-    renderStakeholderPanel();
-    renderCaseTable();
-    renderTraining();
-    renderLogic();
-    renderMatrix();
+    /* =========================================================
+       INIT
+       ========================================================= */
+    renderHero();
+    renderCasePicker();
+    renderRibbon();
+    renderStageTabs();
+    renderStageDetail();
+    renderCases();
+    renderLibrary();
   </script>
 </body>
 </html>
