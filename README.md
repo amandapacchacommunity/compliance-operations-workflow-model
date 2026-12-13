@@ -1,5 +1,7 @@
 # Compliance Operations Workflow Model (2025)
 
+<a href="https://amandapacchacommunity.github.io/resume2026/portfolio.html"><img src="assets/amanda-paccha-mark.svg" alt="Amanda Paccha logo" width="24" height="24" align="absmiddle"></a> by [Amanda Paccha](https://amandapacchacommunity.github.io/resume2026/portfolio.html). See more of my work in the [portfolio](https://amandapacchacommunity.github.io/resume2026/portfolio.html).
+
 ## Overview
 This project demonstrates how compliance activities can be translated into structured workflows, metrics, controls, stakeholder insights, and recommendation logic.
 
